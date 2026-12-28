@@ -1,0 +1,106 @@
+{
+ "site": "20261223_UpperDeschutes_FinalDesign_Phase1",
+ "title": "Upper Deschutes Final Design Phase 1",
+ "description": "",
+ "tour_url": "https://alex-spsseg.github.io/wria13_UpperDeschutes/index.html?tour=20260331",
+ "width": 4096,
+ "height": 3589,
+ "bounds3857": [
+  -13631234.42,
+  5907106.99,
+  -13627971.73,
+  5909965.45
+ ],
+ "bounds4326": [
+  [
+   46.785344782018086,
+   -122.45146220902099
+  ],
+  [
+   46.80292448690366,
+   -122.42215296607756
+  ]
+ ],
+ "maxDepth": 14.904996871948242,
+ "maxSpeed": 9.667153358459473,
+ "overSpeed": 3.155832290649414,
+ "confidence": true,
+ "built": 1798480444,
+ "wseMin": 631.7078857421875,
+ "wseMax": 787.6091918945312,
+ "units": {
+  "length": "ft",
+  "velocity": "ft/s"
+ },
+ "discharges": [
+  {
+   "id": "D50_EC",
+   "name": "D50_EC",
+   "label": "Existing, 50% duration flow",
+   "value": "56cfs",
+   "flow": true,
+   "wse": true
+  },
+  {
+   "id": "D50_PC",
+   "name": "D50_PC",
+   "label": "Proposed, 50% duration flow",
+   "value": "56cfs",
+   "flow": true,
+   "wse": true
+  },
+  {
+   "id": "Q1_2_EC",
+   "name": "Q1.2_EC",
+   "label": "Existing, 1.2 year flow",
+   "value": "1216cfs",
+   "flow": true,
+   "wse": true
+  },
+  {
+   "id": "Q1_2_PC",
+   "name": "Q1.2_PC",
+   "label": "Proposed, 1.2 year flow",
+   "value": "1216cfs",
+   "flow": true,
+   "wse": true
+  },
+  {
+   "id": "Q10_EC",
+   "name": "Q10_EC",
+   "label": "Existing, 10 year flow",
+   "value": "2200cfs",
+   "flow": true,
+   "wse": true
+  },
+  {
+   "id": "Q100_EC",
+   "name": "Q100_EC",
+   "label": "Existing, 100 year flow",
+   "value": "3600cfs",
+   "flow": true,
+   "wse": true
+  },
+  {
+   "id": "Q10_PC",
+   "name": "Q10_PC",
+   "label": "Proposed, 10 year flow",
+   "value": "2200cfs",
+   "flow": true,
+   "wse": true
+  },
+  {
+   "id": "Q100_PC",
+   "name": "Q100_PC",
+   "label": "Proposed, 100 year flow",
+   "value": "3600cfs",
+   "flow": true,
+   "wse": true
+  }
+ ],
+ "basemap": {
+  "url": "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+  "attribution": "Esri, Maxar, Earthstar Geographics",
+  "maxNativeZoom": 19
+ }
+}

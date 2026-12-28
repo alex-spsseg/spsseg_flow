@@ -141,12 +141,69 @@
     text-align: center; border-radius: 50%; background: #fff; color: #132447; font-size: 18px; box-shadow: 0 1px 6px rgba(0,0,0,.5); }
   .tag { position: absolute; z-index: 900; top: 12px; max-width: 30%; padding: 5px 10px; border-radius: 6px; font-size: 13px; font-weight: 600;
     background: rgba(14,27,51,0.88); color: #fff; border: 1px solid #1b3f95; display: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  #probe { position: absolute; z-index: 1050; display: none; transform: translate(-50%, calc(-100% - 14px)); max-width: 260px;
+  #probe { position: absolute; z-index: 1050; display: none; transform: translate(-50%, calc(-100% - 14px)); width: max-content; max-width: 260px;
     background: #132447; color: #e8eef7; border: 1px solid #1b3f95; border-radius: 8px; padding: 9px 30px 9px 12px;
     font-size: 12px; line-height: 1.5; box-shadow: 0 2px 10px rgba(0,0,0,.55); }
   #probe .x { position: absolute; top: 3px; right: 6px; width: 22px !important; margin: 0 !important; padding: 0 !important; border: none !important;
     background: none !important; color: #9fb2cc; font-size: 17px; line-height: 20px; cursor: pointer; }
   #probe .x:hover { color: #fff; }
+  #xslayer { position: absolute; left: 0; top: 0; width: 100%; height: 100%; z-index: 460; pointer-events: none; }
+  #xslayer .grab { pointer-events: auto; cursor: move; touch-action: none; }
+  #xslayer text { font: 600 12px -apple-system, Segoe UI, Roboto, sans-serif; fill: #fff; stroke: rgba(9,17,36,.9); stroke-width: 3px; paint-order: stroke; }
+  #xspanel { position: absolute; z-index: 1002; display: none; left: 364px; right: 244px; bottom: 24px; background: rgba(14,27,51,0.95);
+    color: #e8eef7; border: 1px solid #1b3f95; border-radius: 10px; padding: 8px 10px; }
+  #xspanel .xh { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: #fff; }
+  #xspanel .xh span { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #xspanel button { background: #132447; color: #fff; border: 1px solid #1b3f95; border-radius: 6px; padding: 3px 9px; font-size: 12px; cursor: pointer; flex: none; }
+  #xspanel button:hover { border-color: #019fc4; }
+  #xsc { display: block; width: 100%; height: 250px; margin-top: 4px; touch-action: pan-y; }
+  #xspanel .xh .tg { display: flex; flex: none; }
+  #xspanel .xh .tg button { border-radius: 0; margin-left: -1px; }
+  #xspanel .xh .tg button:first-child { border-radius: 6px 0 0 6px; } #xspanel .xh .tg button:last-child { border-radius: 0 6px 6px 0; }
+  #xspanel .xh .tg button.on { background: #019fc4; border-color: #019fc4; }
+  #xspanel select { background: #132447; color: #fff; border: 1px solid #1b3f95; border-radius: 6px; padding: 3px 5px; font-size: 12px; flex: none; }
+  @media (max-width: 700px) { #xspanel .xh { flex-wrap: wrap; } }
+  #simp, #tosimple { display: none; }
+  body.simple #simp { display: block; }
+  body.simple #panel .body > .viewblock, body.simple #panel .body > details, body.simple #save, body.simple #sub, body.simple #tofull0 { display: none; }
+  body:not(.simple) #tosimple { display: block; }
+  /* sites whose scenarios do not fit the simple buttons keep the normal lists */
+  body.simple.sfall #panel .body > .viewblock { display: block; }
+  body.simple.sfall #sone, body.simple.sfall #fillseg button[data-v=diff], body.simple.sfall #fillseg button[data-v=none] { display: none; }
+  body.simple .subrow { margin: 6px 0 0; justify-content: flex-start; }
+  #simp .lab { font-size: 12px; color: #9fb2cc; margin: 12px 0 4px; }
+  #panel #sflow { font-size: 14px; padding: 9px 8px; }
+  #simp .say { font-size: 12px; color: #9fb2cc; line-height: 1.45; margin-top: 5px; }
+  #ssum { font-size: 13px; color: #fff; line-height: 1.45; margin-top: 12px; padding: 8px 10px; background: rgba(1,159,196,.14); border-radius: 6px; }
+  #panel #simp .seg3 button:disabled { opacity: .4; cursor: default; }
+  #panel #sxs button { text-align: left; margin-top: 5px; } #panel #sxs button.on { border-color: #019fc4; background: rgba(1,159,196,.25); }
+  #panel button.quiet { background: none; border: none; color: #5fd6f0; font-size: 12px; padding: 4px 0; text-align: left; }
+  @media (max-width: 700px) {   /* phone, simple view: controls along the bottom, map above */
+    body.simple #panel { top: auto; bottom: 0; left: 0; width: 100%; max-width: 100%; max-height: 52%; border-radius: 12px 12px 0 0; padding: 10px 14px; }
+    body.simple .subrow { position: absolute; right: 52px; top: 10px; margin: 0; } body.simple #panel h1 { font-size: 14px; padding-right: 120px; }
+    body.simple #simp .lab { margin-top: 7px; } body.simple #ssum { margin-top: 8px; } body.simple #sflowh, body.simple #legend { display: none !important; }
+    body.simple #switcher { top: 48px; bottom: auto; left: 10px; transform: none; }
+    body.simple .leaflet-bottom, body.simple #xspanel { bottom: var(--ph, 0px); }
+    body.simple.xsopen #panel .body { display: none; }
+  }
+  body.simple #xspanel .tg, body.simple #xsfill, body.simple #xsexp { display: none; }
+  .pop { position: absolute; z-index: 1200; display: none; background: #132447; border: 1px solid #019fc4; border-radius: 8px; padding: 4px; box-shadow: 0 3px 12px rgba(0,0,0,.5); }
+  .pop button { display: block; width: 100%; text-align: left; background: none; border: none; color: #fff; font-size: 13px; padding: 8px 10px; border-radius: 5px; cursor: pointer; white-space: nowrap; }
+  .pop button:hover { background: #1b3f95; } .pop small { display: block; color: #9fb2cc; font-size: 11px; margin-top: 1px; }
+  details.about { font-size: 11px; color: #7f93b0; line-height: 1.4; margin-top: 6px; } details.about summary { cursor: pointer; color: #9fb2cc; }
+  #xsnote button.i { width: 16px; height: 16px; padding: 0; border-radius: 50%; font-size: 10px; font-style: italic; margin-left: 5px; line-height: 14px; }
+  #xsnote { font-size: 11px; color: #9fb2cc; line-height: 1.4; }
+  #xsnote .w { color: #f2b36b; }
+  @media (max-width: 1000px) { #xspanel { left: 8px; right: 8px; bottom: 22px; } body.xsopen #legend, body.xsopen #switcher { display: none !important; } #xsc { height: 200px; } }
+  .xsrow { display: grid; grid-template-columns: 18px 1fr 62px 62px 18px; gap: 4px; align-items: center; padding: 4px 0; border-top: 1px solid rgba(27,63,149,.55); font-size: 12px; cursor: pointer; }
+  .xsrow.hd { border-top: none; color: #9fb2cc; font-weight: 600; cursor: default; }
+  .xsrow > div { text-align: right; }
+  .xsrow small { display: block; color: #7f93b0; }
+  .xsrow.on { background: rgba(1,159,196,.16); }
+  #panel .xsrow input[type=text] { width: 100%; min-width: 0; background: transparent; color: #fff; border: 1px solid transparent; border-radius: 4px; padding: 3px 4px; font-size: 12px; }
+  #panel .xsrow input[type=text]:hover, #panel .xsrow input[type=text]:focus { border-color: #1b3f95; background: #132447; outline: none; }
+  #panel .xsrow input[type=checkbox] { margin: 0; }
+  #panel .xsrow button { width: 18px; margin: 0; padding: 0; border: none; background: none; color: #9fb2cc; font-size: 15px; line-height: 1; }
   #probedot { position: absolute; z-index: 1049; display: none; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%;
     border: 2px solid #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.6); pointer-events: none; }
   .leaflet-tooltip.pin-tip { background: rgba(14,27,51,0.92); color: #fff; border: 1px solid #ff9f1c; font-weight: 600; font-size: 12px; }
@@ -160,6 +217,14 @@
 <div id="map"></div>
 <canvas id="fill-canvas"></canvas>
 <canvas id="flow-canvas"></canvas>
+<svg id="xslayer"></svg>
+<div class="pop" id="linkpop"><button type="button" data-v="simple">Copy simple view<small>For landowners, funders and the public</small></button><button type="button" data-v="full">Copy full view<small>Every tool, exactly as you see it now</small></button></div>
+<div class="pop" id="xspop"><button id="xspic" type="button">Picture (PNG)</button><button id="xspts" type="button">Points (CSV)</button></div>
+<div id="xspanel">
+  <div class="xh"><span id="xstitle"></span><div class="tg"><button id="xselev" type="button" title="Show or hide the bed and water surface">Elevation</button><button id="xsspeed" type="button" title="Show or hide speed across the channel">Speed</button></div><select id="xsfill" aria-label="Color the water by" title="Color the water by"><option value="depth">Color: depth</option><option value="velocity">Color: velocity</option><option value="plain">Color: plain</option></select><button id="xsexp" type="button">Export</button><button id="xsclose" type="button" aria-label="Close the chart">&times;</button></div>
+  <canvas id="xsc"></canvas>
+  <div id="xsnote"></div>
+</div>
 <div id="swipe"></div>
 <div class="tag" id="tagA"></div>
 <div class="tag" id="tagB"></div>
@@ -183,6 +248,21 @@
     </span>
   </div>
   <div class="body">
+    <div id="simp">
+      <div id="sone">
+        <div id="sflowwrap"><div class="lab">How much water?</div>
+        <select id="sflow" aria-label="How much water"></select>
+        <div class="say" id="sflowh"></div></div>
+        <div id="sscenwrap"><div class="lab">Which plan?</div>
+        <div class="seg3" id="sscen"></div></div>
+        <div class="lab">Color the water by</div>
+        <div class="seg3" id="sfill"><button type="button" data-v="depth">Depth</button><button type="button" data-v="velocity">Speed</button></div>
+      </div>
+      <div id="ssum" style="display:none"></div>
+      <div class="say" id="shint"></div>
+      <div id="sxs"></div>
+      <button class="quiet" id="tofull" type="button">More tools</button>
+    </div>
     <div class="viewblock">
       <div class="cap">Show water as</div>
       <div class="seg3" id="fillseg">
@@ -233,6 +313,7 @@
         <label for="qb">Right side</label>
         <select id="qb"></select>
       </div>
+      <div id="samewarn" style="display:none; margin-top:6px; font-size:11px; line-height:1.4; color:#f2b36b;"></div>
       <div class="scenfoot">
         <label class="check" id="sameflowrow"><input type="checkbox" id="sameflow" checked> Same flow</label>
         <button id="swap" type="button" title="Swap the left and right scenarios">Swap sides</button>
@@ -321,6 +402,15 @@
       <div id="metnote">Numbers come from the mapped wet area at the raster resolution, so treat them as estimates.</div>
     </details>
 
+    <details class="sec" id="xssec">
+      <summary>Cross sections <span class="hint" id="xssum"></span></summary>
+      <button id="xsdraw" type="button">Draw a section</button>
+      <div class="hint2" id="xshint">Click one bank, then the other, square across the flow.</div>
+      <div id="xslist"></div>
+      <details class="about" id="xsfoot" style="display:none"><summary>About these numbers</summary>Flow is estimated from the model's depth and speed. At low flow in shallow water a single line can be off by a quarter or more, so compare a few. To see a split, draw one line across each channel, side by side, and tick them. Do not tick lines that are upstream and downstream of each other. Drag the ends of a line to adjust it. L and R are the left and right banks, looking downstream.</details>
+      <div class="mbtns" id="xsbtns" style="display:none"><button id="xscsv" type="button">Summary CSV</button><button id="xsclear" type="button">Clear all</button></div>
+    </details>
+
     <details class="sec" id="habsec">
       <summary>Habitat criteria <span class="hint" id="habsum">off</span></summary>
       <div class="crit">
@@ -333,6 +423,7 @@
       <div id="critres"></div>
       <button id="cclear" type="button">Clear criteria</button>
     </details>
+    <button class="quiet" id="tosimple" type="button">Switch to simple view</button>
   </div>
 </div>
 
@@ -480,6 +571,7 @@
     map.on('click', onMapClick);
     map.createPane('scopepane').style.zIndex = 470;
     map.getPane('scopepane').style.pointerEvents = 'none';
+    setupSections();
     map.on('dblclick', function () { if (scopeState.drawing) { scopeState.pts.pop(); finishDraw(); } });
     var viewTimer = null;
     map.on('moveend', function () {
@@ -672,9 +764,10 @@
     $('stretch').addEventListener('change', velScaleChanged);
     $('pause').addEventListener('click', function () { paused = !paused; $('pause').textContent = paused ? 'Play' : 'Pause'; });
     $('save').addEventListener('click', exportPng);
-    $('link').addEventListener('click', copyLink);
+    $('link').addEventListener('click', function () { if (simple) copyLink('simple'); else popAt($('linkpop'), $('link')); });
+    setupSimple();
     $('toggle').addEventListener('click', function () { $('panel').classList.toggle('collapsed'); });
-    if (window.innerWidth < 700) $('panel').classList.add('collapsed');
+    if (window.innerWidth < 700 && !simple) $('panel').classList.add('collapsed');
     $('densv').textContent = (+$('dens').value).toFixed(1) + 'x';
     $('spdv').textContent = $('spd').value + 'x';
     var secs = Array.prototype.slice.call(document.querySelectorAll('details.sec'));
@@ -739,10 +832,14 @@
         L.circleMarker([parseFloat(pin[0]), parseFloat(pin[1])], { radius: 7, color: '#ffffff', weight: 3, fillColor: '#ff9f1c', fillOpacity: 1 })
           .addTo(map).bindTooltip(pinName || 'Your stop', { permanent: true, direction: 'top', offset: [0, -8], className: 'pin-tip', opacity: 1 });
       }
+      xsFromUrl(P.get('xs'), P.get('xi'));
+      if (P.get('xv') === 's' || P.get('xv') === 'es') xs.show = { e: P.get('xv') === 'es', s: true };
+      if (['velocity', 'plain'].indexOf(P.get('xf')) >= 0) xs.fill = P.get('xf');
       var ll = (P.get('ll') || '').split(','), z = parseFloat(P.get('z'));
       if (ll.length === 2 && isFinite(parseFloat(ll[0])) && isFinite(parseFloat(ll[1]))) map.setView([parseFloat(ll[0]), parseFloat(ll[1])], isFinite(z) ? z : map.getZoom());
     }
     applyDeepLink();
+    startView();
     updateLegend();
     applySelection();
     requestAnimationFrame(frame);
@@ -759,10 +856,13 @@
   // ---- Flow and Scenario dropdowns -----------------------------------------
   // Names like Q10_PC_FG split into a flow (Q10) and a scenario (PC FG). Anything else keeps the single list.
   var grid = null;
+  // Q1.2 is a return period in years, D50 a percent duration flow. A higher percent duration is a lower flow.
+  function flowOrder(f) { var v = parseFloat(f.slice(1)); return f.charAt(0) === 'D' ? -v : v; }
+  function flowText(f) { return f.charAt(0) === 'D' ? f.slice(1) + '% duration' : f; }
   function buildGrid(m) {
     var items = [];
     for (var k = 0; k < m.discharges.length; k++) {
-      var d = m.discharges[k], mm = /^(Q\d+)(?:[_\s\-]+(.*))?$/i.exec(String(d.name || d.id));
+      var d = m.discharges[k], mm = /^([QD]\d+(?:\.\d+)?)(?:[_\s\-]+(.*))?$/i.exec(String(d.name || d.id));
       if (!mm) return null;
       items.push({ d: d, flow: mm[1].toUpperCase(), scen: (mm[2] || '').trim() });
     }
@@ -771,7 +871,7 @@
       if (flows.indexOf(it.flow) < 0) flows.push(it.flow);
       if (scens.indexOf(it.scen) < 0) scens.push(it.scen);
     });
-    flows.sort(function (a, b) { return parseInt(a.slice(1), 10) - parseInt(b.slice(1), 10); });
+    flows.sort(function (a, b) { return flowOrder(a) - flowOrder(b); });
     if (flows.length < 2 && scens.length < 2) return null;
     return { items: items, flows: flows, scens: scens };
   }
@@ -795,7 +895,7 @@
       var o = document.createElement('option');
       o.value = f;
       o.textContent = grid.scens.length === 1 ? (its[0].d.label + (its[0].d.value ? ' (' + its[0].d.value + ')' : ''))
-                                              : f + (vals.length === 1 ? ' (' + vals[0] + ')' : '');
+                                              : flowText(f) + (vals.length === 1 ? ' (' + vals[0] + ')' : '');
       sel.appendChild(o);
     });
   }
@@ -921,7 +1021,19 @@
     return (scn.fills[key] = c);
   }
 
+  // Both sides on one scenario looks like "no change", so say why.
+  function sameNote() {
+    var same = compare && $('q').value === $('qb').value, t = '';
+    if (same) {
+      t = 'Both sides show the same scenario, so there is nothing to compare.';
+      if (grid && grid.items.filter(function (it) { return it.flow === $('flowA').value; }).length < 2)
+        t += ' It is the only one built for ' + flowText($('flowA').value) + '. Pick another flow.';
+    }
+    $('samewarn').textContent = t; $('samewarn').style.display = same ? 'block' : 'none';
+    return t;
+  }
   function applySelection() {
+    sameNote();
     status('Loading...');
     var tok = ++selToken;
     var ids = [$('q').value];
@@ -934,13 +1046,15 @@
       $('noflow').style.display = noFlow ? 'block' : 'none';
       setParticleCount();
       hideProbe();
-      var la = r[0].meta.label, lb = compare ? r[1].meta.label : '';
+      var la = scnLabel(r[0]), lb = compare ? scnLabel(r[1]) : '';
       $('tagA').textContent = la; $('tagB').textContent = lb;
       $('tagA').style.display = compare ? 'block' : 'none';
       $('tagB').style.display = compare ? 'block' : 'none';
       updateSwipePos();
       clearTrails();
       renderMetrics();
+      simpSync();
+      xsRefresh();
       diffState.key = '';
       prepDiff().then(function () { redrawFill(); updateLegend(); status(''); });
       scheduleUrl();
@@ -1037,7 +1151,7 @@
     for (var j = 0; j < n; j += step) if (out[j] === out[j]) sample.push(Math.abs(out[j]));
     sample.sort(function (x, y) { return x - y; });
     var p98 = sample.length ? sample[Math.min(sample.length - 1, Math.floor(sample.length * 0.98))] : 0;
-    var b3 = manifest.bounds3857, pxm = (b3[2] - b3[0]) / W, ac = pxm * pxm / 4046.856;
+    var ac = pxAreaM2() / 4046.8564224;   // real ground area, the same as the Metrics table
     return (a.diffs[k] = { arr: out, p98: p98, max: big, up: up * ac, down: down * ac, area: cnt * ac, mean: cnt ? sum / cnt : 0 });
   }
   function diffCanvas() {
@@ -1087,6 +1201,7 @@
     diffState.info = dd;
     if (diffState.unavailable) { $('dsum').textContent = diffState.unavailable; return; }
     if (!dd) { $('dsum').textContent = ''; return; }
+    if (setA.scn === setB.scn) { $('dsum').textContent = 'No change to show: both sides are the same scenario.'; return; }
     var sign = dd.mean >= 0 ? '+' : '\u2212';
     $('dsum').textContent = 'Right is higher on ' + dd.up.toFixed(1) + ' ac and lower on ' + dd.down.toFixed(1) + ' ac. Mean change ' + sign + fmtNum(Math.abs(dd.mean)) + ' ' + u +
       ' across ' + dd.area.toFixed(1) + ' ac compared.' + (m === 'wse' ? ' Water surface compares only where both scenarios are wet.' : '');
@@ -1171,6 +1286,7 @@
     $('rampwrap2').style.display = 'block';
   }
   function updateLegend() {
+    if (xs.sel >= 0) xsChart();   // the section chart shares the map's colors and scale
     var mode = $('fill').value;
     var show = mode !== 'none';
     syncRampSelect(mode);
@@ -1442,7 +1558,7 @@
   }
   function startDraw() {
     if (scopeState.layer && map) map.removeLayer(scopeState.layer);
-    scopeState.layer = null; scopeState.poly = null; scopeState.pts = []; scopeState.drawing = true;
+    scopeState.layer = null; scopeState.poly = null; scopeState.pts = []; xsStop(); scopeState.drawing = true;
     map.doubleClickZoom.disable();
     map.getContainer().style.cursor = 'crosshair';
     hideProbe();
@@ -1525,8 +1641,7 @@
   function onPhone() { return !!(window.matchMedia && window.matchMedia('(max-width: 700px)').matches); }
   function seen(el) { if (!el) return false; var r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(el).visibility !== 'hidden'; }
   function tipDefs() {
-    var phone = onPhone();
-    return [
+    var phone = onPhone(), all = [
       { id: 'around', title: 'Getting around', find: null,
         text: phone ? 'Drag to move and pinch to zoom. Tap the water to see how deep it is and how fast it is moving.'
                     : 'Drag to move and scroll to zoom. Click the water to see how deep it is and how fast it is moving.' },
@@ -1544,41 +1659,651 @@
         text: 'Hide thin shallow edges, slow or fast water, and flow lines where the direction is uncertain. These only change what you see, not the numbers.' },
       { id: 'metrics', title: 'Metrics', side: true, find: function () { return $('metsec').querySelector('summary'); },
         text: 'See the wetted area and average depth for the scenario on screen.' },
+      { id: 'sections', title: 'Cross sections', side: true, find: function () { return $('xssec').querySelector('summary'); },
+        text: 'Draw a line across the water to see the bed, the water surface, the speed and an estimate of the flow through it.' },
       { id: 'habitat', title: 'Habitat criteria', side: true, find: function () { return $('habsec').querySelector('summary'); },
         text: 'Set depth and velocity ranges to highlight the parts of the water that meet them.' },
       { id: 'switch', title: 'Tour, Terrain, Flow', find: function () { return (linkTour || linkTerrain) ? $('switcher') : null; },
         text: 'Jump to this same place in the tour or the terrain viewer.' }
     ];
+    if (!simple) return all;
+    return all.filter(function (t) { return t.id === 'around' || t.id === 'switch'; }).concat(document.body.classList.contains('sfall') ? [] : [
+      { id: 'sflow', title: 'How much water', side: true, find: function () { return $('sflow'); }, text: 'Pick a typical day or a flood. The map changes to match.' },
+      { id: 'sscen', title: 'Which plan', side: true, find: function () { return $('sscen'); }, text: 'See the river today, the proposed project, or both. With both, drag the white bar across the map.' }]);
   }
   var navTips = window.SpssegNav ? SpssegNav.tips({
     key: 'flowTips', defs: tipDefs, panel: $('panel'), onPhone: onPhone, help: $('helpbtn'), toggle: $('toggle'),
     beforeHelp: function () { if (onPhone() && $('panel').classList.contains('collapsed')) $('toggle').click(); }
   }) : null;
-  if (navTips) navTips.startWhen(function () { var st = $('status'); return !(st && getComputedStyle(st).display !== 'none') && seen($('fillseg')); }, 1200);
+  if (navTips) navTips.startWhen(function () { var st = $('status'); return !(st && getComputedStyle(st).display !== 'none') && (seen($('fillseg')) || seen($('sflow'))); }, 1200);
   else $('helpbtn').style.display = 'none';
   // ---- end tips ----
+
+  // ---- simple view ----------------------------------------------------------
+  // Published sites open in the simple view; the local preview opens in the full one. A link can name either (view=simple, view=full),
+  // and a link that uses a full view tool opens there.
+  var simple = (function () {
+    var v = params.get('view');
+    if (v === 'simple' || v === 'full') return v === 'simple';
+    if (params.get('f') === 'diff' || params.get('crit') || params.get('vlo') || params.get('vhi')) return false;
+    return !/^(localhost|127\.|\[::1\])/.test(location.hostname);
+  })();
+  document.body.classList.toggle('simple', simple);
+  function plainFlow(f) {
+    var v = parseFloat(f.slice(1));
+    if (f.charAt(0) === 'D') return v === 50 ? 'Typical flow' : v >= 80 ? 'Low flow (' + v + '% duration)' : v + '% duration flow';
+    return v < 2 ? 'Common high flow' : v + ' year flood';
+  }
+  function plainNote(f) {
+    var v = parseFloat(f.slice(1));
+    if (f.charAt(0) === 'D') return 'The river carries at least this much about ' + (v === 50 ? 'half' : v + '%') + ' of the time.';
+    return v < 2 ? 'High water the river reaches in most years.' : 'About a 1 in ' + v + ' chance of being reached in any year.';
+  }
+  function scnLabel(scn) {
+    var it = simple && grid && grid.items.filter(function (x) { return x.d.id === scn.id; })[0];
+    if (!it) return scn.meta.label;
+    var f = plainFlow(it.flow); f = f.charAt(0).toLowerCase() + f.slice(1);
+    return grid.scens.length > 1 ? scenText(it.scen) + ', ' + f : plainFlow(it.flow);
+  }
+  // The two plans, existing first. Null when this site's scenarios do not fit the simple buttons.
+  function simpPlans() {
+    if (!grid || grid.scens.length > 2) return null;
+    return grid.scens.slice().sort(function (a, b) { return (isExisting(b) ? 1 : 0) - (isExisting(a) ? 1 : 0); });
+  }
+  function simpSet(flow, plan) {
+    var pl = simpPlans(), both = plan === 'both' && pl.length > 1 && itemFor(flow, pl[0]) && itemFor(flow, pl[1]);
+    var one = plan === 'both' ? pl[0] : plan;
+    if (!itemFor(flow, one)) one = pl.filter(function (s) { return itemFor(flow, s); })[0];
+    $('sameflow').checked = true;
+    $('flowA').value = $('flowB').value = flow;
+    fillScenOptions($('scenA'), flow, both ? pl[0] : one);
+    fillScenOptions($('scenB'), flow, both ? pl[1] : (pl[1] || pl[0]));
+    if ($('cmp').checked !== !!both) { $('cmp').checked = !!both; $('cmp').dispatchEvent(new Event('change')); }
+    syncPairs('A');   // turning Compare off does not pick up a new flow by itself
+  }
+  function simpPlan() { return compare ? 'both' : $('scenA').value; }
+  function simpFlowChanged() { simpSet($('sflow').value, simpPlan()); }
+  function setupSimple() {
+    var pl = simpPlans();
+    document.body.classList.toggle('sfall', !pl);
+    if (pl) {
+      grid.flows.forEach(function (f) { var o = document.createElement('option'); o.value = f; o.textContent = plainFlow(f); $('sflow').appendChild(o); });
+      $('sflowwrap').style.display = grid.flows.length > 1 ? '' : 'none';
+      $('sscenwrap').style.display = pl.length > 1 ? '' : 'none';
+      pl.map(function (p) { return [p, isExisting(p) ? 'Existing' : scenText(p)]; }).concat(pl.length > 1 ? [['both', 'Both']] : []).forEach(function (b) {
+        var e = document.createElement('button'); e.type = 'button'; e.setAttribute('data-v', b[0]); e.textContent = b[1];
+        e.addEventListener('click', function () { simpSet($('flowA').value, b[0]); }); $('sscen').appendChild(e);
+      });
+      $('sflow').addEventListener('change', simpFlowChanged);
+    }
+    Array.prototype.forEach.call(document.querySelectorAll('#sfill button'), function (b) {
+      b.addEventListener('click', function () { $('fill').value = b.getAttribute('data-v'); $('fill').dispatchEvent(new Event('change')); simpSync(); });
+    });
+    $('tofull').addEventListener('click', function () { setView(false); });
+    $('tosimple').addEventListener('click', function () { setView(true); });
+    $('sxs').addEventListener('click', function (e) { var i = e.target.getAttribute('data-i'); if (i !== null) xsSelect(+i === xs.sel ? -1 : +i); });
+    Array.prototype.forEach.call(document.querySelectorAll('#linkpop button'), function (b) { b.addEventListener('click', function () { copyLink(b.getAttribute('data-v')); }); });
+    document.addEventListener('click', function (e) {
+      Array.prototype.forEach.call(document.querySelectorAll('.pop'), function (p) { if (p._by && !p._by.contains(e.target)) { p.style.display = 'none'; p._by = null; } });
+    });
+  }
+  function popAt(p, by) {
+    if (p._by) { p.style.display = 'none'; p._by = null; return; }
+    p.style.display = 'block'; p._by = by;
+    var r = by.getBoundingClientRect(), w = p.offsetWidth, h = p.offsetHeight;
+    p.style.left = Math.max(6, Math.min(window.innerWidth - w - 6, r.left)) + 'px';
+    p.style.top = (r.bottom + h + 10 > window.innerHeight ? r.top - h - 5 : r.bottom + 5) + 'px';
+  }
+  // Settings with no control in the simple view go back to normal, so the map never shows something the visitor cannot explain.
+  function simpTidy() {
+    if (['depth', 'velocity'].indexOf($('fill').value) < 0) { $('fill').value = 'depth'; $('fill').dispatchEvent(new Event('change')); }
+    $('fclear').click();
+    if ($('hl').checked) { $('hl').checked = false; redrawFill(); }
+    if ($('mscope').value !== 'site') { $('mscope').value = 'site'; $('mscope').dispatchEvent(new Event('change')); }
+    if (xs.drawing) xsStop();
+    xs.show = { e: true, s: false };
+  }
+  function startView() {
+    if (window.ResizeObserver) new ResizeObserver(function () { document.documentElement.style.setProperty('--ph', $('panel').offsetHeight + 'px'); }).observe($('panel'));
+    if (!simple) return;
+    simpTidy();
+    if (!params.get('ll')) {   // keep the river clear of the panel
+      var pn = $('panel'), ph = window.innerWidth <= 700;
+      map.fitBounds(L.latLngBounds(manifest.bounds4326), ph ? { paddingBottomRight: [0, Math.min(pn.offsetHeight, window.innerHeight * 0.52)] } : { paddingTopLeft: [pn.offsetWidth + 20, 0] });
+    }
+    var pl = simpPlans(); if (!pl) return;
+    if (params.get('a')) simpSet($('flowA').value, compare ? 'both' : $('scenA').value);
+    else {   // no scenario named: open on both plans at the first flood level flow, where a project usually shows
+      var f = grid.flows.filter(function (x) { return x.charAt(0) === 'Q'; })[0] || grid.flows[0];
+      if (!params.get('sw') && window.innerWidth >= 700) swipeFrac = 0.6;
+      simpSet(f, pl.length > 1 ? 'both' : pl[0]);
+    }
+  }
+  function setView(on) {
+    simple = on; document.body.classList.toggle('simple', on);
+    var pl = simpPlans();
+    if (on) { simpTidy(); if (pl) simpSet($('flowA').value, compare ? 'both' : $('scenA').value); }
+    $('panel').scrollTop = 0;
+    applySelection(); hideProbe(); scheduleUrl();
+  }
+  function simpSync() {
+    if (!simple) return;
+    var pl = simpPlans(), m = $('fill').value;
+    Array.prototype.forEach.call(document.querySelectorAll('#sfill button'), function (b) { b.classList.toggle('on', b.getAttribute('data-v') === m); });
+    if (pl) {
+      var f = $('flowA').value;
+      $('sflow').value = f; $('sflowh').textContent = plainNote(f);
+      Array.prototype.forEach.call(document.querySelectorAll('#sscen button'), function (b) {
+        var v = b.getAttribute('data-v'), have = v === 'both' ? itemFor(f, pl[0]) && itemFor(f, pl[1]) : itemFor(f, v);
+        b.classList.toggle('on', v === simpPlan()); b.disabled = !have; b.title = have ? '' : 'Not modelled at this flow';
+      });
+    }
+    $('shint').textContent = (compare ? 'Drag the white bar to compare. ' : '') + (onPhone() ? 'Tap' : 'Click') + ' the water to see how deep and fast it is.';
+    var t = '';
+    if (setA.scn) {
+      var un = isUS() ? ' acres' : ' hectares', a = derive(setA.scn).area, ac = function (v) { return v.toFixed(v < 100 ? 1 : 0); };
+      if (compare && setB.scn && pl && isExisting(pl[0])) {
+        var b = derive(setB.scn).area, d = b - a;
+        t = 'Water covers ' + ac(a) + un + ' today and ' + ac(b) + ' with ' + (scenText(pl[1]) === 'Proposed' ? 'the project' : scenText(pl[1]).toLowerCase()) +
+          (Math.abs(d) < Math.max(0.05, a * 0.01) ? ', about the same.' : ', ' + ac(Math.abs(d)) + (d > 0 ? ' more.' : ' less.'));
+      } else if (!compare) t = 'Water covers ' + ac(a) + un + ' in the mapped area.';
+    }
+    $('ssum').textContent = t; $('ssum').style.display = t ? 'block' : 'none';
+  }
+  function simpSections() {
+    $('sxs').innerHTML = xs.list.length ? '<div class="lab">Slices across the river</div>' + xs.list.map(function (it, i) {
+      return '<button type="button" data-i="' + i + '"' + (i === xs.sel ? ' class="on"' : '') + '>' + escH(it.name) + '</button>'; }).join('') : '';
+  }
+
+  // ---- cross sections ------------------------------------------------------
+  // The bed is the water surface minus the depth, so it is known only where some modelled flow is wet. It is read from the highest
+  // flow built for the same condition (EC, PC ...), which covers the most ground and has no ragged edge at the banks of a lower flow,
+  // then from the scenario on screen. Nothing is guessed past that.
+  var xs = { list: [], sel: -1, drawing: false, start: null, cur: null, data: [], hover: null, tok: 0, plot: null, drag: null, show: { e: true, s: false }, fill: 'depth' };
+  var XS_COL = ['#ffb454', '#4fd8ff'], XS_MAX = 12;
+  function escH(t) { var d = document.createElement('div'); d.textContent = t; return d.innerHTML.replace(/"/g, '&quot;'); }
+  function flowUnit() { return isUS() ? 'cfs' : 'm\u00b3/s'; }
+  function xsPix(ll) {
+    var b = manifest.bounds3857, R = 6378137;
+    var x = ll.lng * Math.PI / 180 * R, y = Math.log(Math.tan(Math.PI / 4 + ll.lat * Math.PI / 360)) * R;
+    return { x: (x - b[0]) / (b[2] - b[0]) * manifest.width, y: (b[3] - y) / (b[3] - b[1]) * manifest.height };
+  }
+  function xsScens() { return compare && setB.scn && setB.scn !== setA.scn ? [setA.scn, setB.scn] : (setA.scn ? [setA.scn] : []); }
+  // The highest flow built for the same condition as this scenario, when it is a different one and has a water surface.
+  function xsBedId(scn) {
+    if (!grid) return null;
+    var me = grid.items.filter(function (it) { return it.d.id === scn.id; })[0];
+    if (!me) return null;
+    var top = grid.items.filter(function (it) { return it.scen === me.scen && it.d.wse; }).sort(function (a, b) { return flowOrder(b.flow) - flowOrder(a.flow); })[0];
+    return top && top.d.id !== scn.id && flowOrder(top.flow) > flowOrder(me.flow) ? top.d.id : null;
+  }
+  // Speed of one cell. Above the top of the color scale the rest is stored with the water surface (sites built since that was added).
+  function speedAt(scn, k) {
+    var b = scn.flow.data[k + 2], v = b / 255 * manifest.maxSpeed, e = scn.wse && scn.wse.data;
+    return b === 255 && e && e[k + 3] && manifest.overSpeed ? v + e[k + 2] / 255 * manifest.overSpeed : v;
+  }
+  // Values at a point: null when the cell is dry. Depth, surface and speed are blended with the wet neighbours so the chart is not stepped.
+  function xsAt(scn, px, py, rel) {
+    var W = manifest.width, H = manifest.height, D = scn.depth.data, F = scn.flow.data, E = scn.wse && scn.wse.data;
+    var ci = Math.floor(px), cj = Math.floor(py);
+    if (ci < 0 || cj < 0 || ci >= W || cj >= H) return null;
+    var k = (cj * W + ci) * 4;
+    if (D[k + 3] === 0 || (!rel && (!E || E[k + 3] === 0))) return null;
+    var x = px - 0.5, y = py - 0.5, i0 = Math.floor(x), j0 = Math.floor(y), sw = 0, d = 0, w = 0, v = 0;
+    for (var dj = 0; dj < 2; dj++) for (var di = 0; di < 2; di++) {
+      var i = i0 + di, j = j0 + dj;
+      if (i < 0 || j < 0 || i >= W || j >= H) continue;
+      var q = (j * W + i) * 4;
+      if (D[q + 3] === 0 || (!rel && E[q + 3] === 0)) continue;
+      var g = (di ? x - i0 : 1 - x + i0) * (dj ? y - j0 : 1 - y + j0);
+      sw += g; d += g * (D[q] * 256 + D[q + 1]); v += g * speedAt(scn, q); if (!rel) w += g * (E[q] * 256 + E[q + 1]);
+    }
+    if (sw < 1e-9) return null;
+    d = d / sw / 65535 * manifest.maxDepth;
+    w = rel ? 0 : manifest.wseMin + w / sw / 65535 * (manifest.wseMax - manifest.wseMin);
+    var ux = F[k] / 255 * 2 - 1, uy = F[k + 1] / 255 * 2 - 1, m = Math.sqrt(ux * ux + uy * uy);
+    if (m < 0.1) { ux = uy = 0; } else { ux /= m; uy /= m; }
+    // q is depth x speed of the cell itself (not blended), used for the flow estimate
+    return { d: d, w: w, v: v / sw, cut: F[k + 2] === 255 && manifest.overSpeed === undefined, ux: ux, uy: uy,
+             q: (D[k] * 256 + D[k + 1]) / 65535 * manifest.maxDepth * speedAt(scn, k) };
+  }
+  function xsCalc(it, scns, beds) {
+    var a = xsPix(it.a), b = xsPix(it.b), dx = b.x - a.x, dy = b.y - a.y, len = Math.sqrt(dx * dx + dy * dy);
+    var unit = Math.sqrt(pxAreaM2()) / (isUS() ? 0.3048 : 1), n = Math.max(2, Math.min(6000, Math.ceil(len * 4))), ds = len * unit / n;
+    var tx = dx / (len || 1), ty = dy / (len || 1), rel = scns.some(function (s) { return !s.wse; });
+    var out = { n: n, len: len * unit, ds: ds, rel: rel, s: [] };
+    scns.forEach(function (scn, k) {
+      var r = { scn: scn, bedScn: beds[k], pts: [], bed: [], q: 0, area: 0, width: 0, along: 0, maxD: 0, all: 0, dir: scn.meta.flow !== false };
+      for (var i = 0; i < n; i++) {
+        var f = (i + 0.5) / n, px = a.x + dx * f, py = a.y + dy * f, v = xsAt(scn, px, py, rel), hi = !rel && beds[k] ? xsAt(beds[k], px, py, false) : null;
+        r.pts.push(v);
+        r.bed.push(hi ? hi.w - hi.d : v ? v.w - v.d : null);
+        if (!v) continue;
+        // A slanted line crosses more water than the channel is wide, so each bit counts by how square it is to the flow there.
+        var sq = v.ux || v.uy ? Math.abs(v.ux * ty - v.uy * tx) : 1;
+        r.along += ds; r.width += ds * sq; r.area += v.d * ds * sq; if (v.d > r.maxD) r.maxD = v.d;
+        r.q += v.q * (v.ux * ty - v.uy * tx) * ds;                         // line runs left bank to right bank
+        if (v.ux || v.uy) r.all += v.q * ds;
+      }
+      r.square = r.all > 0 ? Math.abs(r.q) / r.all : 1;                    // 1 when the flow crosses the line at a right angle
+      r.mean = r.area > 0 ? Math.abs(r.q) / r.area : 0;
+      out.s.push(r);
+    });
+    return out;
+  }
+  function xsRefresh() {
+    var tok = ++xs.tok, scns = xsScens();
+    if (!xs.list.length || !scns.length) { xs.data = []; xsRender(); return; }
+    var open = xs.sel >= 0;
+    Promise.all(scns.map(ensureWse)).then(function () {
+      return Promise.all(scns.map(function (s) {
+        var id = open ? xsBedId(s) : null;
+        return id ? loadScenario(id).then(ensureWse).then(function (h) { return h.wse ? h : null; }, function () { return null; }) : null;
+      }));
+    }).then(function (beds) {
+      if (tok !== xs.tok) return;
+      xs.scns = scns; xs.beds = beds;
+      xs.data = xs.list.map(function (it) { return xsCalc(it, scns, beds); });
+      xsRender();
+    });
+  }
+  // Station 0 sits on the left bank looking downstream, the usual convention.
+  function xsOrient(it) {
+    var s = setA.scn; if (!s) return;
+    var r = xsCalc(it, [s], [null]).s[0];
+    if (r.q < 0) { var t = it.a; it.a = it.b; it.b = t; }
+  }
+  function xsClick(ll) {
+    if (!xs.start) { xs.start = ll; xs.cur = ll; $('xshint').textContent = 'Now click the other bank. Esc cancels.'; xsDraw(); return; }
+    var p = map.latLngToContainerPoint(xs.start), q = map.latLngToContainerPoint(ll);
+    if (p.distanceTo(q) < 5) return;
+    var used = xs.list.map(function (x) { return x.name; }), n = 1;
+    while (used.indexOf('XS ' + n) >= 0) n++;
+    var it = { a: xs.start, b: ll, name: 'XS ' + n, on: false };
+    xsOrient(it);
+    xs.list.push(it); xs.sel = xs.list.length - 1;
+    xsStop(); xsRefresh(); scheduleUrl();
+  }
+  function xsStop() {
+    var was = xs.drawing;
+    xs.drawing = false; xs.start = xs.cur = null;
+    if (was && map) { map.getContainer().style.cursor = ''; setTimeout(function () { if (!xs.drawing && !scopeState.drawing) map.doubleClickZoom.enable(); }, 400); }
+    $('xsdraw').textContent = 'Draw a section';
+    $('xshint').textContent = 'Click one bank, then the other, square across the flow.';
+    xsDraw();
+  }
+  function xsStart() {
+    if (scopeState.drawing) clearPoly();
+    if (xs.list.length >= XS_MAX) { $('xshint').textContent = 'That is the most a link can hold (' + XS_MAX + '). Remove one first.'; return; }
+    xs.drawing = true; xs.start = xs.cur = null; hideProbe();
+    map.doubleClickZoom.disable(); map.getContainer().style.cursor = 'crosshair';
+    $('xsdraw').textContent = 'Cancel'; $('xshint').textContent = 'Click one bank on the map.';
+    if (window.innerWidth < 700) $('panel').classList.add('collapsed');
+  }
+  function xsSelect(i) { xs.sel = i; xs.hover = null; xsRefresh(); scheduleUrl(); }
+  function xsToUrl() {
+    return xs.list.map(function (it) {
+      return [it.a.lat.toFixed(6), it.a.lng.toFixed(6), it.b.lat.toFixed(6), it.b.lng.toFixed(6), it.on ? 1 : 0, it.name.replace(/[|,]/g, ' ')].join(',');
+    }).join('|');
+  }
+  function xsFromUrl(t, sel) {
+    if (!t) return;
+    t.split('|').slice(0, XS_MAX).forEach(function (r) {
+      var p = r.split(','), c = p.slice(0, 4).map(parseFloat);
+      if (c.length < 4 || !c.every(isFinite) || Math.abs(c[0]) > 85 || Math.abs(c[2]) > 85) return;
+      xs.list.push({ a: L.latLng(c[0], c[1]), b: L.latLng(c[2], c[3]), on: p[4] !== '0', name: (p[5] || 'XS').slice(0, 40) });
+    });
+    var i = parseInt(sel, 10);
+    if (i >= 0 && i < xs.list.length) xs.sel = i;
+  }
+  // ---- lines on the map
+  function xsDraw() {
+    if (!map) return;
+    var h = '', line = function (p, q, sel) {
+      var c = ' x1="' + p.x + '" y1="' + p.y + '" x2="' + q.x + '" y2="' + q.y + '" ';
+      return '<line' + c + 'stroke="rgba(9,17,36,.9)" stroke-width="' + (sel ? 7 : 5) + '"/><line' + c + 'stroke="' + (sel ? '#ffffff' : '#c3cfe4') + '" stroke-width="' + (sel ? 3 : 2) + '"/>';
+    };
+    xs.list.forEach(function (it, i) {
+      var p = map.latLngToContainerPoint(it.a), q = map.latLngToContainerPoint(it.b), sel = i === xs.sel;
+      h += line(p, q, sel);
+      [p, q].forEach(function (e, k) { h += '<circle' + (simple ? '' : ' class="grab"') + ' data-i="' + i + '" data-e="' + (k ? 'b' : 'a') + '" cx="' + e.x + '" cy="' + e.y + '" r="' + (sel ? 8 : 5) + '" fill="#132447" stroke="#fff" stroke-width="2"/>';
+        if (sel) h += '<text x="' + e.x + '" y="' + (e.y + 3.2) + '" text-anchor="middle" style="font-size:9px;stroke:none">' + (k ? 'R' : 'L') + '</text>'; });
+      h += '<text x="' + (q.x + 11) + '" y="' + (q.y + 4) + '">' + escH(it.name) + '</text>';
+      if (sel && xs.hover != null) {
+        h += '<circle cx="' + (p.x + (q.x - p.x) * xs.hover) + '" cy="' + (p.y + (q.y - p.y) * xs.hover) + '" r="6" fill="#ff5a5a" stroke="#fff" stroke-width="2"/>';
+      }
+    });
+    if (xs.start) {
+      var s = map.latLngToContainerPoint(xs.start), c = map.latLngToContainerPoint(xs.cur);
+      h += line(s, c, true) + '<circle cx="' + s.x + '" cy="' + s.y + '" r="6" fill="#132447" stroke="#fff" stroke-width="2"/>';
+    }
+    $('xslayer').innerHTML = h;
+  }
+  // ---- the list in the panel
+  function xsShare(i, k) {
+    var tot = 0, n = 0;
+    xs.list.forEach(function (it, j) { if (it.on && xs.data[j] && xs.data[j].s[k] && xs.data[j].s[k].dir) { tot += Math.abs(xs.data[j].s[k].q); n++; } });
+    return xs.list[i].on && n > 1 && tot > 0 ? Math.abs(xs.data[i].s[k].q) / tot * 100 : null;
+  }
+  function xsRender() {
+    var two = xsScens().length > 1, n = xs.list.length, has = n && xs.data.length === n;
+    $('xssum').textContent = n ? n + (n === 1 ? ' line' : ' lines') : '';
+    $('xsbtns').style.display = n ? 'flex' : 'none'; $('xsfoot').style.display = n ? 'block' : 'none';
+    var h = n ? '<div class="xsrow hd"><span></span><span>Flow, ' + flowUnit() + '</span><div>' + (two ? 'Left' : '') + '</div><div>' + (two ? 'Right' : '') + '</div><span></span></div>' : '';
+    xs.list.forEach(function (it, i) {
+      var cell = function (k) {
+        var r = has && xs.data[i].s[k];
+        if (!r) return '';
+        var sh = r.dir ? xsShare(i, k) : null;
+        return (r.dir ? fmtN(Math.abs(r.q)) : 'n/a') + (sh === null ? '' : '<small>' + sh.toFixed(0) + '%</small>');
+      };
+      h += '<div class="xsrow' + (i === xs.sel ? ' on' : '') + '" data-i="' + i + '"><input type="checkbox" title="Count this line in the flow split"' + (it.on ? ' checked' : '') + '>' +
+        '<input type="text" maxlength="40" aria-label="Section name" value="' + escH(it.name) + '"><div>' + (two ? cell(0) : '') + '</div><div>' + (two ? cell(1) : cell(0)) + '</div>' +
+        '<button type="button" title="Remove" aria-label="Remove this section">&times;</button></div>';
+    });
+    var act = document.activeElement;
+    if (!(act && act.type === 'text' && $('xslist').contains(act))) $('xslist').innerHTML = h;
+    simpSections(); xsDraw(); xsChart();
+  }
+  // ---- the chart
+  function xsTicks(lo, hi, want) {
+    var raw = (hi - lo) / want, p = Math.pow(10, Math.floor(Math.log(raw) / Math.LN10)), m = raw / p, st = (m <= 1 ? 1 : m <= 2 ? 2 : m <= 5 ? 5 : 10) * p, o = [];
+    for (var v = Math.ceil(lo / st - 1e-9) * st; v <= hi + st * 1e-6; v += st) o.push(+v.toFixed(6));
+    return o;
+  }
+  // Comparing with colored water needs a row each, since two colored fills cannot share one plot.
+  function xsRows(data) { return data.s.length > 1 && xs.fill !== 'plain' && xs.show.e ? 2 : 1; }
+  function xsHeight(data, small) { return (small ? 200 : 250) + (xsRows(data) > 1 ? 110 : 0) + (xs.show.e && xs.show.s ? 50 : 0); }
+  // The same colors and scale as the map, so a color means the same thing in both.
+  function xsColor(p, o) {
+    if (xs.fill === 'depth') depthColor(p.d / manifest.maxDepth, o);
+    else { var vp = velParams(), t = p.v / vp.vmax; velColor(vp.stretch ? Math.sqrt(Math.min(1, t)) : t, o); }
+    return 'rgb(' + Math.round(o[0]) + ',' + Math.round(o[1]) + ',' + Math.round(o[2]) + ')';
+  }
+  function xsPaint(c, W, H, data, hover) {
+    var u = manifest.units, small = W < 560, L0 = 46, R0 = 12, T0 = 24, E = xs.show.e, S = xs.show.s, rows = xsRows(data), two = data.s.length > 1;
+    var end = H - 30, vh = S ? (E ? Math.round((end - T0) * 0.25) : end - T0) : 0, bot = E && S ? end - vh - 22 : end;   // bottom of the elevation part
+    var rowGap = 20, bh = E ? (bot - T0 - (rows - 1) * rowGap) / rows : 0, vt = end - vh;
+    var i0 = data.n, i1 = -1;   // leave off the ends of the line where nothing is known
+    data.s.forEach(function (r) { for (var i = 0; i < data.n; i++) if (r.bed[i] !== null || r.pts[i]) { if (i < i0) i0 = i; if (i > i1) i1 = i; } });
+    var mg = Math.max(2, (i1 - i0) * 0.03), s0 = i1 < 0 ? 0 : Math.max(0, i0 - mg) * data.ds, s1 = i1 < 0 ? data.len : Math.min(data.n, i1 + 1 + mg) * data.ds;
+    var x = function (d) { return L0 + (d - s0) / (s1 - s0) * (W - L0 - R0); }, lo = Infinity, hi = -Infinity, vm = 0, tmp = [0, 0, 0, 0];
+    data.s.forEach(function (r) {
+      r.bed.forEach(function (b) { if (b !== null) { if (b < lo) lo = b; if (b > hi) hi = b; } });
+      r.pts.forEach(function (p) { if (p) { if (p.w > hi) hi = p.w; if (p.v > vm) vm = p.v; } });
+    });
+    c.clearRect(0, 0, W, H);
+    c.font = '11px -apple-system, Segoe UI, Roboto, sans-serif'; c.textBaseline = 'middle';
+    if (!isFinite(lo)) { c.fillStyle = '#9fb2cc'; c.textAlign = 'center'; c.fillText('This line does not cross any water in this scenario.', W / 2, H / 2); return null; }
+    var pad = Math.max((hi - lo) * 0.08, 0.1); lo -= pad; hi += pad; vm = Math.max(vm * 1.1, 0.1);
+    var yv = function (v) { return vt + (1 - v / vm) * vh; };
+    var top = function (row) { return T0 + row * (bh + rowGap); }, yOf = function (row) { return function (e) { return top(row) + (hi - e) / (hi - lo) * bh; }; };
+    var f3 = function (t) { return String(+t.toFixed(2)); };
+    function gridY(ts, f) { ts.forEach(function (t) { c.lineWidth = 1; c.strokeStyle = 'rgba(127,147,176,.22)'; c.beginPath(); c.moveTo(L0, f(t)); c.lineTo(W - R0, f(t)); c.stroke(); c.fillStyle = '#9fb2cc'; c.textAlign = 'right'; c.fillText(f3(t), L0 - 6, f(t)); }); }
+    if (E) for (var g = 0; g < rows; g++) gridY(xsTicks(lo, hi, rows > 1 ? 3 : 5), yOf(g));
+    if (S) gridY(xsTicks(0, vm, E ? 3 : 5), yv);
+    c.textAlign = 'center';
+    xsTicks(s0, s1, small ? 4 : 8).forEach(function (t) { c.strokeStyle = 'rgba(127,147,176,.22)'; c.beginPath(); c.moveTo(x(t), T0); c.lineTo(x(t), end); c.stroke(); c.fillStyle = '#9fb2cc'; c.fillText(f3(t), x(t), end + 10); });
+    c.fillText('Left bank to right bank, looking downstream (' + u.length + ')', L0 + (W - L0 - R0) / 2, H - 6);
+    // each unbroken run of values: line through it, and its ends for filling
+    function runs(get) {
+      var o = [], st = -1;
+      for (var i = 0; i <= data.n; i++) { var v = i < data.n ? get(i) : null; if (v !== null && st < 0) st = i; if (v === null && st >= 0) { o.push([st, i - 1]); st = -1; } }
+      return o;
+    }
+    function trace(get, f) { c.beginPath(); runs(get).forEach(function (r) { for (var i = r[0]; i <= r[1]; i++) { var X = x((i + 0.5) * data.ds); if (i === r[0]) c.moveTo(X, f(get(i))); else c.lineTo(X, f(get(i))); } }); }
+    function fill(r, k, up, down) {
+      runs(function (i) { return r.pts[i] ? 1 : null; }).forEach(function (q) {
+        c.save(); c.beginPath();
+        for (var i = q[0]; i <= q[1]; i++) c.lineTo(x((i + 0.5) * data.ds), up(i));
+        for (i = q[1]; i >= q[0]; i--) c.lineTo(x((i + 0.5) * data.ds), down(i));
+        c.closePath();
+        if (xs.fill === 'plain') { c.fillStyle = k ? 'rgba(79,216,255,.16)' : 'rgba(255,180,84,.16)'; c.fill(); c.restore(); return; }
+        c.clip();
+        for (i = q[0]; i <= q[1]; i++) { var X = x(i * data.ds); c.fillStyle = xsColor(r.pts[i], tmp); c.fillRect(X, T0 - 4, x((i + 1) * data.ds) - X + 0.7, end - T0 + 8); }
+        c.restore();
+      });
+    }
+    var bedOf = function (r) { return function (i) { return r.bed[i]; }; }, watOf = function (r) { return function (i) { return r.pts[i] ? r.pts[i].w : null; }; }, spdOf = function (r) { return function (i) { return r.pts[i] ? r.pts[i].v : null; }; };
+    function strokeOver(color, w) { c.strokeStyle = 'rgba(9,17,36,.75)'; var d = c.getLineDash(); c.setLineDash([]); c.lineWidth = w + 2.2; c.stroke(); c.setLineDash(d); c.strokeStyle = color; c.lineWidth = w; c.stroke(); }
+    if (E && !data.rel) for (var gr = 0; gr < rows; gr++) {
+      var src = rows > 1 ? [data.s[gr]] : data.s;
+      runs(function (i) { return i >= i0 && i <= i1 && src.every(function (r) { return r.bed[i] === null; }) ? 1 : null; }).forEach(function (q) {
+        var xa = x(q[0] * data.ds), xb = x((q[1] + 1) * data.ds), w = xb - xa;
+        if (w < 3) return;
+        c.fillStyle = 'rgba(190,165,120,.06)'; c.fillRect(xa, top(gr), w, bh);
+        var t = w > 112 ? 'Unknown elevation' : w > 56 ? 'Unknown' : ''; c.textAlign = 'center'; c.fillStyle = '#c9b78f'; if (t) c.fillText(t, (xa + xb) / 2, top(gr) + 10);
+      });
+    }
+    if (E) {
+      data.s.forEach(function (r, k) { var y = yOf(rows > 1 ? k : 0); fill(r, k, function (i) { return y(r.pts[i].w); }, function (i) { return y(Math.min(r.bed[i], r.pts[i].w)); }); });   // the fill never rises above the water
+      for (var row = 0; row < rows; row++) data.s.forEach(function (r, k) {
+        var y = yOf(row), own = rows < 2 || k === row;
+        if (own) { trace(watOf(r), y); c.setLineDash([5, 4]); c.strokeStyle = XS_COL[k]; c.lineWidth = 1.6; c.stroke(); c.setLineDash([]); }
+      });
+      for (row = 0; row < rows; row++) (rows > 1 ? [1 - row, row] : [0, 1]).forEach(function (k) {
+        var r = data.s[k]; if (!r) return;
+        trace(bedOf(r), yOf(row));
+        if (rows > 1 && k !== row) { c.strokeStyle = XS_COL[k]; c.lineWidth = 1.2; c.globalAlpha = 0.75; c.stroke(); c.globalAlpha = 1; }   // the other bed, thin, for comparison
+        else strokeOver(XS_COL[k], rows < 2 && two && !k ? 5 : 2.2);
+      });
+    }
+    if (S) {
+      if (!two && xs.fill !== 'plain') { var r0 = data.s[0]; fill(r0, 0, function (i) { return yv(r0.pts[i].v); }, function () { return yv(0); }); }
+      data.s.forEach(function (r, k) { trace(spdOf(r), yv); strokeOver(XS_COL[k], 1.8); });
+    }
+    // titles over each part
+    c.textAlign = 'left'; c.fillStyle = '#cbd8ec';
+    if (E) {
+      c.fillText(data.rel ? 'Depth below the water surface, ' + u.length : 'Elevation, ' + u.length, L0, 9);
+      if (rows > 1) data.s.forEach(function (r, k) { c.fillStyle = XS_COL[k]; c.textAlign = 'left'; c.fillText(small ? (k ? 'Right' : 'Left') : scnLabel(r.scn), k ? L0 : L0 + 78, k ? top(1) - 9 : 9); });
+      c.fillStyle = '#cbd8ec';
+    }
+    if (S) c.fillText('Speed, ' + u.velocity, L0, E ? vt - 10 : 9);
+    // keys on the right: color scale, then line types
+    var kx = W - R0;
+    c.textAlign = 'right';
+    if (E && !small) [['Water', true], ['Bed', false]].forEach(function (e) {
+      c.fillStyle = '#cbd8ec'; c.fillText(e[0], kx, 9); kx -= c.measureText(e[0]).width + 5;
+      c.strokeStyle = '#cbd8ec'; c.lineWidth = e[1] ? 1.6 : 2.4; c.setLineDash(e[1] ? [5, 4] : []); c.beginPath(); c.moveTo(kx - 18, 9); c.lineTo(kx, 9); c.stroke(); c.setLineDash([]); kx -= 28;
+    });
+    if (xs.fill !== 'plain' && (E || !two)) {
+      var top1 = xs.fill === 'depth' ? { d: 0, v: 0, m: manifest.maxDepth, un: u.length } : { m: velParams().vmax, un: u.velocity }, bw = small ? 60 : 110, tx = top1.m.toFixed(1) + ' ' + top1.un;
+      c.fillStyle = '#cbd8ec'; c.fillText(tx, kx, 9); kx -= c.measureText(tx).width + 5;
+      for (var q = 0; q < bw; q++) { c.fillStyle = xsColor({ d: q / bw * top1.m, v: q / bw * top1.m }, tmp); c.fillRect(kx - bw + q, 5, 1.2, 8); }
+      kx -= bw + 5; c.fillStyle = '#cbd8ec'; c.fillText((xs.fill === 'depth' ? 'Depth' : 'Velocity') + ' 0', kx, 9);
+    }
+    if (hover != null) {
+      var hx = x(hover * data.len);
+      c.strokeStyle = 'rgba(255,255,255,.7)'; c.lineWidth = 1; c.beginPath(); c.moveTo(hx, T0); c.lineTo(hx, end); c.stroke();
+      var i = Math.min(data.n - 1, Math.floor(hover * data.n)), t = ['At ' + (hover * data.len).toFixed(1) + ' ' + u.length], col = ['#fff'];
+      data.s.forEach(function (r, k) {
+        var p = r.pts[i], b = r.bed[i];
+        t.push((two ? (k ? 'R: ' : 'L: ') : '') + (p ? 'depth ' + p.d.toFixed(2) + ' ' + u.length + ', ' + p.v.toFixed(2) + ' ' + u.velocity : 'dry') + (data.rel ? '' : b === null ? ', elevation unknown' : ', bed ' + b.toFixed(2)));
+        col.push(XS_COL[k]);
+      });
+      var w = Math.max.apply(null, t.map(function (z) { return c.measureText(z).width; })) + 14, bx = hx + 10 + w > W ? hx - 10 - w : hx + 10;
+      bx = Math.max(2, bx);
+      c.fillStyle = 'rgba(9,17,36,.93)'; roundRect(c, bx, T0 + 4, w, 8 + 15 * t.length, 5); c.fill();
+      c.textAlign = 'left'; t.forEach(function (z, j) { c.fillStyle = col[j]; c.fillText(z, bx + 7, T0 + 16 + 15 * j); });
+    }
+    return { L0: L0, R0: R0, W: W, f0: s0 / data.len, f1: s1 / data.len, ve: E ? (bh / (hi - lo)) / ((W - L0 - R0) / (s1 - s0)) : 0 };
+  }
+  function xsSummary(r) {
+    var u = manifest.units;
+    if (simple) return fmtN(r.width) + ' ' + u.length + ' of water across, up to ' + fmtN(r.maxD) + ' ' + u.length + ' deep' + (r.dir ? ', about ' + fmtN(r.mean) + ' ' + u.velocity : '');
+    return (r.dir ? fmtN(Math.abs(r.q)) + ' ' + flowUnit() + ', ' : '') + fmtN(r.width) + ' ' + u.length + ' wide, max depth ' + fmtN(r.maxD) + ' ' + u.length + (r.dir ? ', mean speed ' + fmtN(r.mean) + ' ' + u.velocity : '');
+  }
+  function xsNotes(data) {
+    var o = [], names = [];
+    data.s.forEach(function (r) {
+      if (r.bedScn && r.bed.some(function (b) { return b !== null; }) && names.indexOf(r.bedScn.meta.label) < 0) names.push(r.bedScn.meta.label);
+    });
+    if (data.s.some(function (r) { return r.dir && r.all > 0 && r.square < 0.7; })) o.push('<span class="w">This line runs along the flow more than across it, or crosses water moving both ways. Turn it for a better flow estimate.</span>');
+    if (data.s.some(function (r) { return r.pts.some(function (p) { return p && p.cut; }); })) o.push('<span class="w">Speeds above ' + manifest.maxSpeed.toFixed(1) + ' ' + manifest.units.velocity + ' are cut off in this build, so the flow reads low. Rebuild the site to fix it.</span>');
+    if (data.s.some(function (r) { return r.along > r.width * 1.1; })) o.push('Width is measured square to the flow; along the slanted line the water is wider, as drawn.');
+    if (data.rel) o.push('No water surface is stored here, so the bed is drawn below a flat surface.');
+    else o.push((names.length ? 'Bed read from: ' + escH(names.join('; ')) + '. ' : '') + 'Unknown elevation: no modelled flow covers this ground, so there is no water depth to work its height out from.');
+    return o;
+  }
+  function xsChart() {
+    var data = xs.sel >= 0 && xs.data[xs.sel], el = $('xspanel');
+    el.style.display = data ? 'block' : 'none'; document.body.classList.toggle('xsopen', !!data);
+    if (!data) { xs.plot = null; return; }
+    $('xstitle').textContent = xs.list[xs.sel].name;
+    $('xselev').classList.toggle('on', xs.show.e); $('xsspeed').classList.toggle('on', xs.show.s); $('xsfill').value = xs.fill;
+    var cv = $('xsc'); cv.style.height = Math.min(xsHeight(data, window.innerWidth <= 1000), Math.round(window.innerHeight * 0.5)) + 'px';
+    var w = cv.clientWidth, h = cv.clientHeight, dpr = window.devicePixelRatio || 1;
+    cv.width = w * dpr; cv.height = h * dpr;
+    var c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0);
+    xs.plot = xsPaint(c, w, h, data, xs.hover);
+    var o = data.s.map(function (r, k) { return '<span style="color:' + XS_COL[k] + '">' + escH(scnLabel(r.scn)) + ':</span> ' + xsSummary(r); });
+    var nt = xsNotes(data), warn = nt.filter(function (z) { return z.indexOf('class="w"') > 0; }), rest = nt.filter(function (z) { return z.indexOf('class="w"') < 0; });
+    if (xs.plot && xs.plot.ve > 1.05) o.push('Heights are stretched ' + xs.plot.ve.toFixed(xs.plot.ve < 10 ? 1 : 0) + ' times, so banks look steeper than they are.');
+    $('xsnote').innerHTML = o.join('<br>') + '<button class="i" type="button" aria-label="About this chart" title="About this chart">i</button>' + (warn.length ? '<br>' + warn.join(' ') : '') +
+      (xs.more ? '<br>Estimated from the model. ' + rest.join(' ') : '');
+  }
+  function xsPicture() {
+    var data = xs.data[xs.sel]; if (!data) return;
+    var W = 1100, H = 420 + (xsRows(data) > 1 ? 160 : 0), top = 44 + 18 * data.s.length, bot = 44, cv = document.createElement('canvas'), k = 2;
+    cv.width = W * k; cv.height = (H + top + bot) * k;
+    var c = cv.getContext('2d'), t = document.createElement('canvas'); t.width = W * k; t.height = H * k;
+    var tc = t.getContext('2d'); tc.scale(k, k); var pl = xsPaint(tc, W, H, data, null);
+    c.scale(k, k); c.fillStyle = '#0e1b33'; c.fillRect(0, 0, W, H + top + bot); c.drawImage(t, 0, top, W, H);
+    c.textBaseline = 'middle'; c.fillStyle = '#fff'; c.font = '600 16px -apple-system, Segoe UI, Roboto, sans-serif'; c.fillText(manifest.title + ': ' + xs.list[xs.sel].name, 14, 20);
+    c.font = '12px -apple-system, Segoe UI, Roboto, sans-serif';
+    data.s.forEach(function (r, j) { c.fillStyle = XS_COL[j]; c.fillText(scnLabel(r.scn) + ': ' + xsSummary(r), 14, 42 + 18 * j); });
+    var div = document.createElement('div'); div.innerHTML = xsNotes(data).join(' ');
+    c.fillStyle = '#9fb2cc'; var words = ('Estimated from model rasters. ' + div.textContent + (pl && pl.ve > 1.05 ? ' Heights stretched ' + pl.ve.toFixed(1) + ' times.' : '')).split(' '), ln = '', ly = H + top + 10;
+    words.forEach(function (z) { if (c.measureText(ln + z).width > W - 28) { c.fillText(ln, 14, ly); ln = ''; ly += 16; } ln += z + ' '; });
+    c.fillText(ln, 14, ly);
+    var name = siteId + '_' + xs.list[xs.sel].name.replace(/[^A-Za-z0-9]+/g, '_') + '.png';
+    cv.toBlob(function (b) { if (b) download(b, name); }, 'image/png');
+  }
+  function xsCsvOut(rows, name) {
+    var q = function (v) { v = v === null || v === undefined ? '' : String(v); if (/^[=+@]|^-(?![\d.])/.test(v)) v = "'" + v; return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+    download(new Blob(['\ufeff' + rows.map(function (r) { return r.map(q).join(','); }).join('\r\n')], { type: 'text/csv' }), name);
+  }
+  function xsSummaryCsv() {
+    if (xs.data.length !== xs.list.length) return;
+    var u = manifest.units, L1 = ' (' + u.length + ')', rows = [['Section', 'Scenario', 'Flow estimate (' + (isUS() ? 'cfs' : 'm3/s') + ')', 'Share of ticked lines (%)', 'Wetted width square to flow' + L1, 'Wetted length along line' + L1, 'Area square to flow (' + u.length + '2)', 'Max depth' + L1,
+      'Mean speed (' + u.velocity + ')', 'Squareness to flow (1 is square)', 'Left bank lat', 'Left bank lon', 'Right bank lat', 'Right bank lon']];
+    xs.list.forEach(function (it, i) {
+      xs.data[i].s.forEach(function (r, k) {
+        var sh = xsShare(i, k);
+        rows.push([it.name, r.scn.meta.label, r.dir ? Math.abs(r.q).toFixed(1) : '', r.dir && sh !== null ? sh.toFixed(1) : '', r.width.toFixed(1), r.along.toFixed(1), r.area.toFixed(1), r.maxD.toFixed(2), r.dir ? r.mean.toFixed(2) : '', r.dir ? r.square.toFixed(2) : '',
+          it.a.lat.toFixed(6), it.a.lng.toFixed(6), it.b.lat.toFixed(6), it.b.lng.toFixed(6)]);
+      });
+    });
+    xsCsvOut(rows, siteId + '_sections.csv');
+  }
+  function xsPointsCsv() {
+    var it = xs.list[xs.sel], data = xs.data[xs.sel]; if (!data) return;
+    var u = manifest.units, hd = ['Distance from left bank (' + u.length + ')', 'Lat', 'Lon'], rows = [hd], step = 2;   // about two points per raster cell
+    data.s.forEach(function (r) {
+      var n = r.scn.meta.label + ': ';
+      if (!data.rel) hd.push(n + 'bed (' + u.length + ')', n + 'water surface (' + u.length + ')');
+      hd.push(n + 'depth (' + u.length + ')', n + 'speed (' + u.velocity + ')');
+    });
+    for (var i = 0; i < data.n; i += step) {
+      var f = (i + 0.5) / data.n, row = [(f * data.len).toFixed(2), (it.a.lat + (it.b.lat - it.a.lat) * f).toFixed(6), (it.a.lng + (it.b.lng - it.a.lng) * f).toFixed(6)];
+      data.s.forEach(function (r) {
+        var p = r.pts[i], b = r.bed[i];
+        if (!data.rel) row.push(b === null ? '' : b.toFixed(2), p ? p.w.toFixed(2) : '');
+        row.push(p ? p.d.toFixed(2) : '', p ? p.v.toFixed(2) : '');
+      });
+      rows.push(row);
+    }
+    xsCsvOut(rows, siteId + '_' + it.name.replace(/[^A-Za-z0-9]+/g, '_') + '_points.csv');
+  }
+  function setupSections() {
+    ['move', 'zoom', 'viewreset', 'resize'].forEach(function (ev) { map.on(ev, xsDraw); });
+    map.on('resize', xsChart);
+    map.on('mousemove', function (e) { if (xs.start) { xs.cur = e.latlng; xsDraw(); } });
+    $('xsdraw').addEventListener('click', function () { if (xs.drawing) xsStop(); else xsStart(); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && xs.drawing) xsStop(); });
+    $('xsclose').addEventListener('click', function () { xsSelect(-1); });
+    // at least one of the two stays on
+    [['xselev', 'e', 's'], ['xsspeed', 's', 'e']].forEach(function (b) {
+      $(b[0]).addEventListener('click', function () { xs.show[b[1]] = !xs.show[b[1]]; if (!xs.show.e && !xs.show.s) xs.show[b[2]] = true; xsChart(); scheduleUrl(); });
+    });
+    $('xsfill').addEventListener('change', function () { xs.fill = $('xsfill').value; xsChart(); scheduleUrl(); });
+    $('xsnote').addEventListener('click', function (e) { if (e.target.tagName === 'BUTTON') { xs.more = !xs.more; xsChart(); } });
+    $('xsexp').addEventListener('click', function () { popAt($('xspop'), $('xsexp')); });
+    $('xspic').addEventListener('click', xsPicture);
+    $('xspts').addEventListener('click', xsPointsCsv);
+    $('xscsv').addEventListener('click', xsSummaryCsv);
+    $('xsclear').addEventListener('click', function () { if (window.confirm('Remove every section?')) { xs.list = []; xsSelect(-1); xsStop(); } });
+    var list = $('xslist'), rowOf = function (e) { var r = e.target.closest('.xsrow'); return r && r.hasAttribute('data-i') ? +r.getAttribute('data-i') : -1; };
+    list.addEventListener('click', function (e) {
+      var i = rowOf(e); if (i < 0) return;
+      if (e.target.tagName === 'BUTTON') { xs.list.splice(i, 1); xsSelect(xs.sel === i ? -1 : xs.sel > i ? xs.sel - 1 : xs.sel); return; }
+      if (e.target.type === 'checkbox') { xs.list[i].on = e.target.checked; xsRender(); scheduleUrl(); return; }
+      if (i !== xs.sel) {
+        Array.prototype.forEach.call(list.querySelectorAll('.xsrow'), function (r) { r.classList.toggle('on', r.getAttribute('data-i') === String(i)); });
+        xsSelect(i);
+      }
+    });
+    list.addEventListener('input', function (e) {
+      if (e.target.type !== 'text') return;
+      var i = rowOf(e); xs.list[i].name = e.target.value.trim() || 'XS'; xsDraw(); if (i === xs.sel) $('xstitle').textContent = xs.list[i].name; scheduleUrl();
+    });
+    list.addEventListener('focusout', function (e) { if (e.target.type === 'text') setTimeout(xsRender, 150); });
+    list.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target.type === 'text') e.target.blur(); });
+    // drag an end of a line
+    var svg = $('xslayer');
+    function dragMove(e) {
+      if (!xs.drag) return;
+      var r = $('map').getBoundingClientRect(), it = xs.list[xs.drag.i];
+      it[xs.drag.e] = map.containerPointToLatLng([e.clientX - r.left, e.clientY - r.top]); xs.drag.moved = true;
+      if (xs.scns && xs.data[xs.drag.i]) xs.data[xs.drag.i] = xsCalc(it, xs.scns, xs.beds);
+      if (!xs.drag.wait) { xs.drag.wait = true; requestAnimationFrame(function () { if (xs.drag) xs.drag.wait = false; xsRender(); }); }
+    }
+    function dragEnd() {
+      window.removeEventListener('pointermove', dragMove); window.removeEventListener('pointerup', dragEnd); window.removeEventListener('pointercancel', dragEnd);
+      var d = xs.drag; xs.drag = null;
+      if (d && d.moved) { xsOrient(xs.list[d.i]); xsRefresh(); scheduleUrl(); }
+    }
+    svg.addEventListener('pointerdown', function (e) {
+      var i = e.target.getAttribute && e.target.getAttribute('data-i');
+      if (i === null || xs.drawing || scopeState.drawing) return;
+      e.preventDefault(); e.stopPropagation();
+      if (+i !== xs.sel) xsSelect(+i);
+      xs.drag = { i: +i, e: e.target.getAttribute('data-e') };
+      window.addEventListener('pointermove', dragMove); window.addEventListener('pointerup', dragEnd); window.addEventListener('pointercancel', dragEnd);
+    });
+    var cv = $('xsc');
+    cv.addEventListener('pointermove', function (e) {
+      if (!xs.plot) return;
+      var f = (e.clientX - cv.getBoundingClientRect().left - xs.plot.L0) / (xs.plot.W - xs.plot.L0 - xs.plot.R0);
+      xs.hover = f >= 0 && f <= 1 ? xs.plot.f0 + f * (xs.plot.f1 - xs.plot.f0) : null; xsChart(); xsDraw();
+    });
+    cv.addEventListener('pointerleave', function () { xs.hover = null; xsChart(); xsDraw(); });
+  }
 
   // ---- shareable links ------------------------------------------------------
   // The address always describes the current view, so copying it (or the Link button) shares exactly this.
   var urlTimer = null;
-  function stateUrl() {
-    var q = new URLSearchParams();
-    q.set('site', siteId);
+  // view: 'simple' leaves out settings that view has no control for, so nothing is hidden or changed without a way to see it
+  function stateUrl(view) {
+    var q = new URLSearchParams(), sv = (view || (simple ? 'simple' : 'full')) === 'simple';
+    q.set('site', siteId); q.set('view', sv ? 'simple' : 'full');
     q.set('a', $('q').value);
     if (compare) { q.set('c', '1'); q.set('b', $('qb').value); q.set('sw', swipeFrac.toFixed(2)); }
-    if ($('fill').value !== 'depth') q.set('f', $('fill').value);
+    if ($('fill').value !== 'depth' && (!sv || $('fill').value === 'velocity')) q.set('f', $('fill').value);
     if (rampSel.depth !== RAMP_DEFAULT.depth) q.set('rd', rampSel.depth);
     if (rampSel.velocity !== RAMP_DEFAULT.velocity) q.set('rv', rampSel.velocity);
-    if (isDiff()) { q.set('dm', diffMeasure()); q.set('dr', String(diffState.range)); }
+    if (isDiff() && !sv) { q.set('dm', diffMeasure()); q.set('dr', String(diffState.range)); }
     if (!linesOn) q.set('l', '0');
-    if ($('mind') && Math.abs(+$('mind').value - defaultMinDepth) > 1e-9) q.set('md', $('mind').value);
+    if (!sv && $('mind') && Math.abs(+$('mind').value - defaultMinDepth) > 1e-9) q.set('md', $('mind').value);
     var vr = velRange();
-    if (vr.active) { q.set('vlo', vr.lo.toFixed(2)); q.set('vhi', vr.hi.toFixed(2)); }
-    if (critActive()) {
+    if (vr.active && !sv) { q.set('vlo', vr.lo.toFixed(2)); q.set('vhi', vr.hi.toFixed(2)); }
+    if (critActive() && !sv) {
       var c = crit();
       q.set('crit', [c.dmin, c.dmax, c.vmin, c.vmax].map(function (x) { return x === null ? '' : x; }).join(','));
       if ($('hl').checked) q.set('hl', '1');
     }
+    if (xs.list.length) { q.set('xs', xsToUrl()); if (xs.sel >= 0) q.set('xi', String(xs.sel)); if (xs.show.s) q.set('xv', xs.show.e ? 'es' : 's'); if (xs.fill !== 'depth') q.set('xf', xs.fill); }
     if (pinSpec) { q.set('pin', pinSpec); if (pinName) q.set('pn', pinName); }
     if (linkTour) q.set('tour', linkTour);                               // a shared link keeps the way to the other viewers
     if (linkTerrain) q.set('terrain', linkTerrain);
@@ -1589,8 +2314,8 @@
     clearTimeout(urlTimer);
     urlTimer = setTimeout(function () { try { history.replaceState(null, '', stateUrl()); } catch (e) {} }, 400);
   }
-  function copyLink() {
-    var url = stateUrl();
+  function copyLink(view) {
+    var url = stateUrl(view);
     var done = function () { status('Link copied'); setTimeout(function () { status(''); }, 1800); };
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(done, function () { window.prompt('Copy this link', url); });
     else window.prompt('Copy this link', url);
@@ -1613,7 +2338,7 @@
       $('tagA').style.right = 'auto';
       $('tagA').style.left = Math.max(12, Math.round(w / 2 - $('tagA').offsetWidth / 2)) + 'px';
     } else if (setA.scn) {
-      $('tagA').textContent = setA.scn.meta.label;
+      $('tagA').textContent = scnLabel(setA.scn);
       $('tagA').style.display = compare ? 'block' : 'none';
       $('tagB').style.display = compare ? 'block' : 'none';
     }
@@ -1633,12 +2358,15 @@
   }
 
   // ---- particles ---------------------------------------------------------
+  // Both parts at the middle value means no direction is stored (cut off puddles)
+  function still(f, k) { return f[k] >= 127 && f[k] <= 128 && f[k + 1] >= 127 && f[k + 1] <= 128; }
   function spawn(p, scn) {
     var v = viewRect, W = manifest.width, f = scn.flow.data;
     if (!v || !v.ok) { p.life = 0; return; }
     for (var t = 0; t < 12; t++) {
       var i = v.i0 + Math.random() * (v.i1 - v.i0), j = v.j0 + Math.random() * (v.j1 - v.j0);
-      if (f[((j | 0) * W + (i | 0)) * 4 + 3] > 0) {
+      var k = ((j | 0) * W + (i | 0)) * 4;
+      if (f[k + 3] > 0 && !still(f, k)) {
         p.i = i; p.j = j; p.pi = i; p.pj = j; p.life = 50 + Math.random() * 80; return;
       }
     }
@@ -1707,7 +2435,7 @@
       var ii = p.i | 0, jj = p.j | 0;
       if (ii < 0 || jj < 0 || ii >= W || jj >= H) { p.life = 0; continue; }
       var idx = (jj * W + ii) * 4;
-      if (f[idx + 3] === 0) { p.life = 0; continue; }
+      if (f[idx + 3] === 0 || still(f, idx)) { p.life = 0; continue; }
       if (md16 && (dd[idx] * 256 + dd[idx + 1]) < md16) { p.life = 0; continue; }
       var ux = f[idx] / 255 * 2 - 1, uy = f[idx + 1] / 255 * 2 - 1, s = f[idx + 2] / 255;
       if (s < minS || (maxS < 1 && s > maxS)) { p.life = 0; continue; }
@@ -1760,8 +2488,8 @@
   function describe(scn, idx) {
     if (scn.depth.data[idx + 3] === 0) return 'Dry';
     var d = (scn.depth.data[idx] * 256 + scn.depth.data[idx + 1]) / 65535 * manifest.maxDepth;
-    var v = scn.flow.data[idx + 2] / 255 * manifest.maxSpeed;
-    return 'Depth ' + d.toFixed(2) + ' ' + manifest.units.length + ', velocity ' + v.toFixed(2) + ' ' + manifest.units.velocity;
+    var v = speedAt(scn, idx), more = scn.flow.data[idx + 2] === 255 && !(scn.wse && manifest.overSpeed !== undefined);
+    return 'Depth ' + d.toFixed(2) + ' ' + manifest.units.length + ', velocity ' + v.toFixed(2) + ' ' + manifest.units.velocity + (more ? ' or more' : '');
   }
   // Readout box. It lives outside the map so the flow animation cannot draw over it.
   var probeLL = null;
@@ -1783,6 +2511,7 @@
     placeProbe();
   }
   function onMapClick(e) {
+    if (xs.drawing) { xsClick(e.latlng); return; }
     if (scopeState.drawing) { scopeState.pts.push(e.latlng); drawPreview(); return; }
     if (!setA.scn) return;
     var R = 6378137, b = manifest.bounds3857;
@@ -1793,13 +2522,16 @@
     if (i < 0 || j < 0 || i >= manifest.width || j >= manifest.height) return;
     var idx = (j * manifest.width + i) * 4, html;
     if (compare && setB.scn) {
-      html = '<b>' + setA.scn.meta.label + '</b><br>' + describe(setA.scn, idx) +
-             '<br><b>' + setB.scn.meta.label + '</b><br>' + describe(setB.scn, idx) +
+      html = '<b>' + scnLabel(setA.scn) + '</b><br>' + describe(setA.scn, idx) +
+             '<br><b>' + scnLabel(setB.scn) + '</b><br>' + describe(setB.scn, idx) +
              (isDiff() && diffAt(idx) ? '<br><b>' + diffAt(idx) + '</b>' : '');
     } else {
-      html = '<b>' + setA.scn.meta.label + '</b><br>' + describe(setA.scn, idx);
+      html = '<b>' + scnLabel(setA.scn) + '</b><br>' + describe(setA.scn, idx);
     }
     showProbe(e.latlng, html);
+    // the few fastest cells need the water surface picture for their full speed: fetch it, then refresh the box
+    var need = [setA.scn, compare ? setB.scn : null].filter(function (q) { return q && q.wse === undefined && q.meta.wse && manifest.overSpeed && q.depth.data[idx + 3] && q.flow.data[idx + 2] === 255; });
+    if (need.length) Promise.all(need.map(ensureWse)).then(function () { if (probeLL === e.latlng) onMapClick(e); });
   }
 
   // ---- save picture ------------------------------------------------------
@@ -1876,6 +2608,12 @@
       var sw = swipeX();
       if (!isDiff()) { c.fillStyle = '#fff'; c.fillRect(sw - 1.5, 0, 3, size.y); }
     }
+    xs.list.forEach(function (it) {
+      var a = map.latLngToContainerPoint(it.a), b = map.latLngToContainerPoint(it.b);
+      [['rgba(9,17,36,.9)', 6], ['#ffffff', 2.5]].forEach(function (st) { c.strokeStyle = st[0]; c.lineWidth = st[1]; c.beginPath(); c.moveTo(a.x, a.y); c.lineTo(b.x, b.y); c.stroke(); });
+      c.font = '600 12px -apple-system, Segoe UI, Roboto, sans-serif'; c.textAlign = 'left'; c.textBaseline = 'alphabetic';
+      c.strokeStyle = 'rgba(9,17,36,.9)'; c.lineWidth = 3; c.strokeText(it.name, b.x + 9, b.y + 4); c.fillStyle = '#fff'; c.fillText(it.name, b.x + 9, b.y + 4);
+    });
     c.font = '600 14px -apple-system, Segoe UI, Roboto, sans-serif';
     c.textBaseline = 'middle';
     function chip(text, x, y, align) {
