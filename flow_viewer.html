@@ -197,6 +197,10 @@
   #xsnote .w { color: #f2b36b; }
   @media (max-width: 1000px) { #xspanel { left: 8px; right: 8px; bottom: 22px; } body.xsopen #legend, body.xsopen #switcher { display: none !important; } #xsc { height: 200px; } }
   .xsrow { display: grid; grid-template-columns: 18px 1fr 62px 62px 18px; gap: 4px; align-items: center; padding: 4px 0; border-top: 1px solid rgba(27,63,149,.55); font-size: 12px; cursor: pointer; }
+  #xslist:not(.split) .xsrow { grid-template-columns: 1fr 62px 62px 18px; }
+  #xslist:not(.split) .tk { display: none; }
+  #panel .xsrow small { color: #5fd3ea; font-size: 12px; font-weight: 600; }
+  #panel #xssplit.on { background: #019fc4; border-color: #019fc4; }
   .xsrow.hd { border-top: none; color: #9fb2cc; font-weight: 600; cursor: default; }
   .xsrow > div { text-align: right; }
   .xsrow small { display: block; color: #7f93b0; }
@@ -205,6 +209,30 @@
   #panel .xsrow input[type=text]:hover, #panel .xsrow input[type=text]:focus { border-color: #1b3f95; background: #132447; outline: none; }
   #panel .xsrow input[type=checkbox] { margin: 0; }
   #panel .xsrow button { width: 18px; margin: 0; padding: 0; border: none; background: none; color: #9fb2cc; font-size: 15px; line-height: 1; }
+  #layersbtn, #locbtn { display: flex; align-items: center; justify-content: center; width: 30px; height: 30px; padding: 0; border: none; border-radius: 2px; background: #fff; color: #132447; cursor: pointer; }
+  #layersbtn:hover, #locbtn:hover { background: #f4f4f4; } #locbtn.on { color: #0a84ff; } #layersbtn[aria-expanded=true], #locbtn.follow { background: #019fc4; color: #fff; }
+  #medot, #meacc { position: absolute; z-index: 465; display: none; border-radius: 50%; pointer-events: none; transform: translate(-50%, -50%); }
+  #medot { width: 16px; height: 16px; background: #0a84ff; border: 3px solid #fff; box-shadow: 0 0 5px rgba(0,0,0,.6); }
+  #meacc { background: rgba(10,132,255,.16); border: 1px solid rgba(10,132,255,.6); }
+  #layerspop { width: 206px; padding: 5px; color: #e8eef7; font-size: 12px; border-color: #1b3f95; background: rgba(14,27,51,.96); }
+  #bglist button { white-space: normal; padding: 6px 8px 6px 30px; position: relative; font-size: 13px; line-height: 1.3; }
+  #bglist button::before { content: ""; position: absolute; left: 9px; top: 9px; width: 8px; height: 8px; border-radius: 50%; border: 2px solid #5d7399; }
+  #bglist button:hover { background: rgba(127,147,176,.16); }
+  #bglist button.on { font-weight: 600; } #bglist button.on::before { border-color: #019fc4; background: #019fc4; box-shadow: inset 0 0 0 1.5px #0e1b33; }
+  #bglist small { font-weight: 400; margin: 0; }
+  #layerspop label { display: flex; align-items: center; gap: 8px; color: #9fb2cc; margin: 5px 3px 1px; padding: 7px 5px 3px; border-top: 1px solid rgba(27,63,149,.7); }
+  #layerspop input[type=range] { flex: 1 1 auto; min-width: 0; margin: 0; accent-color: #019fc4; } #dimv { width: 28px; text-align: right; }
+  #disc { position: absolute; z-index: 1001; bottom: 2px; left: 50%; transform: translateX(-50%); max-width: calc(100% - 16px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    background: rgba(14,27,51,.94); color: #e8eef7; border: 1px solid #b98a45; border-radius: 5px; padding: 2px 9px; font: 11px/14px -apple-system, Segoe UI, Roboto, sans-serif; cursor: pointer; }
+  #disc b { color: #f2b36b; } #disc u { color: #5fd6f0; }
+  #discpop { left: 50%; transform: translateX(-50%); bottom: 28px; width: min(380px, calc(100% - 20px)); padding: 12px 14px; color: #e8eef7; font-size: 13px; line-height: 1.5; border-color: #b98a45; }
+  #discpop a { color: #5fd6f0; } #discpop p { margin: 0 0 8px; } #discpop p:last-of-type { margin: 0; color: #9fb2cc; font-size: 12px; } #discpop b { color: #f2b36b; }
+  @media (max-width: 1000px) { #disc { bottom: 20px; } #discpop { bottom: 46px; } #xspanel { bottom: 46px !important; } }
+  @media (max-width: 700px) {
+    #disc { bottom: 44px; white-space: normal; width: max-content; text-align: center; } #disc .more { display: none; } #discpop { bottom: 84px; } #xspanel { bottom: 84px !important; }
+    body:not(.simple) #switcher { bottom: 86px; } #legend { bottom: 136px; }
+    body.simple #disc { bottom: calc(var(--ph, 0px) + 44px); } body.simple #discpop, body.simple #xspanel { bottom: calc(var(--ph, 0px) + 84px) !important; }
+  }
   #probedot { position: absolute; z-index: 1049; display: none; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%;
     border: 2px solid #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.6); pointer-events: none; }
   .leaflet-tooltip.pin-tip { background: rgba(14,27,51,0.92); color: #fff; border: 1px solid #ff9f1c; font-weight: 600; font-size: 12px; }
@@ -229,11 +257,15 @@
 <div id="swipe"></div>
 <div class="tag" id="tagA"></div>
 <div class="tag" id="tagB"></div>
+<div id="meacc"></div><div id="medot"></div>
 <div id="probedot"></div>
 <div id="probe"></div>
 <div id="status">Loading...</div>
 <div id="err"></div>
 
+<div class="pop" id="layerspop" role="group" aria-label="Background map"><div id="bglist"></div><label for="dimbase">Dim <input id="dimbase" type="range" min="0" max="0.85" step="0.05" value="0.2" aria-label="Dim the background"><span id="dimv"></span></label></div>
+<button id="disc" type="button" aria-expanded="false" title="About this tool"></button>
+<div class="pop" id="discpop"></div>
 <div id="switcher"></div>
 <div id="panel">
   <div class="head">
@@ -259,7 +291,6 @@
         <div class="lab">Color the water by</div>
         <div class="seg3" id="sfill"><button type="button" data-v="depth">Depth</button><button type="button" data-v="velocity">Speed</button></div>
       </div>
-      <div class="bgwrap" style="display:none"><div class="lab">Background</div><select class="bgsel" aria-label="Background"></select></div>
       <div id="ssum" style="display:none"></div>
       <div class="say" id="shint"></div>
       <div id="sxs"></div>
@@ -325,7 +356,6 @@
         <label for="ramp" id="ramplabel">Color scheme</label>
         <select id="ramp"></select>
       </div>
-      <div class="bgwrap" style="display:none"><label for="bgfull">Background</label><select class="bgsel" id="bgfull"></select></div>
       <label class="check"><input type="checkbox" id="showlines" checked> Show flow animation</label>
       <div id="noflow" style="display:none; margin-top:6px; font-size:11px; color:#f2b36b;">No flow direction for this scenario, so it shows shading only.</div>
     </div>
@@ -338,7 +368,6 @@
       </div>
       <div class="grid2">
         <div class="ctl"><label for="op">Shading opacity</label><input id="op" type="range" min="0" max="1" step="0.05" value="1"></div>
-        <div class="ctl"><label for="dimbase">Dim imagery <span id="dimv"></span></label><input id="dimbase" type="range" min="0" max="0.85" step="0.05" value="0.2"></div>
       </div>
       <div id="velopts" style="display:none">
         <label for="vmax">Velocity scale max <span id="vmaxv"></span></label>
@@ -410,9 +439,11 @@
       <button id="xsdraw" type="button">Draw a section</button>
       <div class="hint2" id="xshint">Click one bank, then the other, square across the flow.</div>
       <div id="xslist"></div>
+      <div class="hint2" id="xsplitnote" style="display:none;margin:4px 0"></div>
+      <button id="xssplit" type="button" style="display:none;margin-top:6px" aria-pressed="false">Compare channels</button>
       <details class="about" id="xsfoot" style="display:none"><summary>How to read this</summary>
         <p><b>Flow is an estimate.</b> It is rougher in shallow, low water, where one line can be off by 25% or more.</p>
-        <p><b>Compare channels:</b> draw a line across each one, side by side, then tick both boxes to see how the flow splits.</p>
+        <p><b>Compare channels:</b> where the river divides, draw a line across each channel. Press Compare channels to see what share of the water each one carries.</p>
         <p><b>Adjust a line:</b> drag its ends. L and R are the left and right banks, facing downstream.</p></details>
       <div class="mbtns" id="xsbtns" style="display:none"><button id="xscsv" type="button">Summary CSV</button><button id="xsclear" type="button">Clear all</button></div>
     </details>
@@ -533,7 +564,11 @@
 
   fetch(base + 'manifest.json?t=' + Date.now(), { cache: 'no-store' })
     .then(function (r) { if (!r.ok) throw new Error('Site "' + siteId + '" was not found.'); return r.json(); })
-    .then(init)
+    .then(function (m) {
+      if (!m.moved) return init(m);
+      if (!/^[A-Za-z0-9_-]+$/.test(m.moved) || m.moved === siteId) throw new Error('Site "' + siteId + '" was not found.');
+      params.set('site', m.moved); location.replace(location.pathname + '?' + params.toString());   // renamed: keep the rest of the link
+    })
     .catch(function (e) { fail(e.message || String(e)); });
 
   function mercToLatLng(x, y) {
@@ -565,10 +600,19 @@
 
     map = L.map('map', { zoomControl: false, maxZoom: 22, zoomSnap: 0.25, zoomAnimation: false });
     L.control.zoom({ position: 'topright' }).addTo(map);
+    var lc = L.control({ position: 'topright' });   // the same box as the zoom buttons, so the two always match
+    lc.onAdd = function () {
+      var d = L.DomUtil.create('div', 'leaflet-bar leaflet-control');
+      d.innerHTML = '<button id="layersbtn" type="button" aria-expanded="false" aria-label="Background map" title="Background map"><svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true"><path d="M8 1.5 15 5 8 8.5 1 5z"/><path d="M1 8l7 3.5L15 8"/><path d="M1 11l7 3.5L15 11"/></svg></button>';
+      L.DomEvent.disableClickPropagation(d);
+      return d;
+    };
+    lc.addTo(map);
+    setupLocate();
     L.tileLayer(m.basemap.url, {
       maxNativeZoom: m.basemap.maxNativeZoom || 19, maxZoom: 22, attribution: m.basemap.attribution || ''
     }).addTo(map);
-    setupBackground(m);
+    setupBackground(m); setupDisclaimer();
     L.control.scale({ position: 'bottomleft', imperial: true, metric: true }).addTo(map);
     applyDim();
     map.fitBounds(L.latLngBounds(m.bounds4326)); markHome();
@@ -868,16 +912,105 @@
       if (b && b.length === 4) o.bounds = L.latLngBounds([b[1], b[0]], [b[3], b[2]]);
       bg.layer = L.tileLayer(d.url, o).addTo(map);
     }
-    Array.prototype.forEach.call(document.querySelectorAll('.bgsel'), function (s) { s.value = bg.id; });
+    Array.prototype.forEach.call($('bglist').children, function (x) { var on = x.getAttribute('data-id') === bg.id; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+  }
+  // A box that opens from its own button and closes on the button, the map, or Esc
+  function cornerPop(by, p, place) {
+    var set = function (on) { if (on && place) place(by, p); p.style.display = on ? 'block' : 'none'; by.setAttribute('aria-expanded', on ? 'true' : 'false'); };
+    by.addEventListener('click', function () { set(p.style.display !== 'block'); });
+    document.addEventListener('pointerdown', function (e) { if (!p.contains(e.target) && !by.contains(e.target)) set(false); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') set(false); });
+  }
+  // ---- what this tool is, and how old the results are ------------------------
+  // built is when the rasters were last processed. Changing a title or a layer does not move it.
+  var DISC = 'The final design may differ.';
+  function dayText(t) { return t.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' }); }
+  function builtText() { return manifest.built ? dayText(new Date(manifest.built * 1000)) : ''; }
+  function setupDisclaimer() {
+    var b = builtText();
+    $('disc').innerHTML = '<b>Visualization only.</b> ' + DISC + (b ? ' Results loaded ' + b + '.' : '') + '<span class="more"> <u>Details</u></span>';
+    $('discpop').innerHTML = '<p><b>This is a visualization tool.</b> It shows results from a hydraulic model to help people picture how water could move through the site. It does not represent the final design, and what is built may be different.</p>' +
+      '<p>Do not use this tool for designs, construction, permits, flood insurance and/or safety decisions.</p>' +
+      '<p>Questions? <a href="mailto:gis@spsseg.org?subject=' + encodeURIComponent('Flow viewer: ' + manifest.title) + '">gis@spsseg.org</a></p>';
+  }
+  // ---- where am I (phones and tablets) ---------------------------------------
+  // The position stays on the device: it is drawn on the map and never sent or saved.
+  var me = { watch: null, ll: null, acc: 0, follow: false, first: false };
+  function sayBriefly(t, ms) { status(t); clearTimeout(me.say); me.say = setTimeout(function () { status(''); }, ms || 5000); }
+  function drawMe() {
+    var d = $('medot'), a = $('meacc'), on = !!me.ll;
+    d.style.display = a.style.display = on ? 'block' : 'none';
+    if (!on) return;
+    var p = map.latLngToContainerPoint(me.ll), w = 2 * me.acc * Math.pow(2, map.getZoom()) / (156543.03 * Math.cos(me.ll.lat * Math.PI / 180));
+    d.style.left = a.style.left = p.x + 'px'; d.style.top = a.style.top = p.y + 'px';
+    a.style.width = a.style.height = Math.min(w, 6000) + 'px';
+  }
+  function locState() {
+    var b = $('locbtn'), t = me.watch === null ? 'Show where I am' : me.follow ? 'Stop showing where I am' : 'Go back to where I am';
+    b.classList.toggle('on', me.watch !== null); b.classList.toggle('follow', me.watch !== null && me.follow); b.title = t; b.setAttribute('aria-label', t);
+  }
+  function stopLocate() {
+    if (me.watch !== null) navigator.geolocation.clearWatch(me.watch);
+    me.watch = null; me.ll = null; me.follow = false; drawMe(); locState();
+  }
+  function centerOnMe() {
+    var z = me.first ? Math.max(map.getZoom(), 17) : map.getZoom(), low = simple && window.innerWidth <= 700 ? $('panel').offsetHeight / 2 : 0;   // the panel fills the bottom there
+    map.setView(map.unproject(map.project(me.ll, z).add([0, low]), z), z, { animate: false }); me.first = false;
+  }
+  function onPlace(pos) {
+    if (me.watch === null) return;
+    var c = pos.coords, ll = L.latLng(c.latitude, c.longitude), site = L.latLngBounds(manifest.bounds4326);
+    if (me.first) {
+      status('');
+      var near = L.latLng(Math.max(site.getSouth(), Math.min(site.getNorth(), ll.lat)), Math.max(site.getWest(), Math.min(site.getEast(), ll.lng))), far = ll.distanceTo(near);
+      if (far > 3000) {   // jumping to a map with no water on it would only confuse
+        stopLocate();
+        sayBriefly('You are about ' + (isUS() ? Math.round(far / 1609.34) + ' miles' : Math.round(far / 1000) + ' km') + ' from this site, so the map stays here.', 6000);
+        return;
+      }
+    }
+    me.ll = ll; me.acc = c.accuracy || 0;
+    if (me.follow) centerOnMe();
+    drawMe();
+  }
+  function onNoPlace(e) {
+    if (me.watch === null) return;
+    if (e.code === 1) { stopLocate(); sayBriefly('Location is blocked. Allow it for this site in your browser settings, then try again.', 7000); }
+    else if (!me.ll) { stopLocate(); sayBriefly('Could not find your location. Try again with a clearer view of the sky.', 6000); }
+  }
+  function setupLocate() {
+    if (!navigator.geolocation || !window.isSecureContext || !window.matchMedia('(pointer: coarse)').matches) return;
+    var k = L.control({ position: 'topright' });
+    k.onAdd = function () {
+      var d = L.DomUtil.create('div', 'leaflet-bar leaflet-control');
+      d.innerHTML = '<button id="locbtn" type="button"><svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="8" cy="8" r="4.6"/><circle cx="8" cy="8" r="1.5" fill="currentColor"/><path d="M8 .8v2.6M8 12.6v2.6M.8 8h2.6M12.6 8h2.6"/></svg></button>';
+      L.DomEvent.disableClickPropagation(d);
+      return d;
+    };
+    k.addTo(map); locState();
+    $('locbtn').addEventListener('click', function () {
+      if (me.watch !== null && me.follow) { status(''); stopLocate(); return; }
+      if (me.watch !== null) { me.follow = true; if (me.ll) centerOnMe(); locState(); return; }
+      me.follow = me.first = true; status('Finding you...');
+      me.watch = navigator.geolocation.watchPosition(onPlace, onNoPlace, { enableHighAccuracy: true, maximumAge: 5000, timeout: 20000 });
+      locState();
+    });
+    map.on('dragstart', function () { if (me.follow && me.ll) { me.follow = false; locState(); } });   // looking around: stop pulling the map back
+    ['move', 'zoom', 'viewreset', 'resize'].forEach(function (ev) { map.on(ev, drawMe); });
   }
   function setupBackground(m) {
     bg.list = (m.layers || []).filter(function (d) { return d && d.id && /^https:\/\//.test(d.url || ''); });
-    if (!bg.list.length) return;
-    Array.prototype.forEach.call(document.querySelectorAll('.bgsel'), function (s) {
-      [{ id: '', label: 'Satellite' }].concat(bg.list).forEach(function (d) { var o = document.createElement('option'); o.value = d.id; o.textContent = d.label || d.id; s.appendChild(o); });
-      s.addEventListener('change', function () { setBackground(s.value); scheduleUrl(); });
+    [{ id: '', label: 'Satellite' }].concat(bg.list).forEach(function (d) {
+      var x = document.createElement('button'); x.type = 'button'; x.setAttribute('data-id', d.id);
+      // "Ortho (3/31/2026, ~225cfs)" and "Bare ground, 2024 lidar" read better as a name with its date underneath
+      var t = d.label || d.id, m2 = /^(.+?)\s*\(([^()]*\d[^()]*)\)$/.exec(t) || /^(.+),\s*([^,]*\d[^,]*)$/.exec(t);
+      x.innerHTML = m2 ? escH(m2[1]) + '<small>' + escH(m2[2]) + '</small>' : escH(t);
+      x.addEventListener('click', function () { setBackground(d.id); scheduleUrl(); });
+      $('bglist').appendChild(x);
     });
-    Array.prototype.forEach.call(document.querySelectorAll('.bgwrap'), function (w) { w.style.display = ''; });
+    cornerPop($('layersbtn'), $('layerspop'), function (by, p) {   // beside the button, so the button stays in view
+      var b = by.parentNode.getBoundingClientRect(); p.style.top = b.top + 'px'; p.style.right = (window.innerWidth - b.left + 6) + 'px';
+    }); cornerPop($('disc'), $('discpop'));
     setBackground(params.get('bg') || '');
   }
 
@@ -1724,7 +1857,7 @@
       { id: 'anim', title: 'Flow animation', side: true, find: function () { return $('showlines').parentNode; },
         text: 'Show or hide the moving flow lines. The Pause button holds them still.' },
       { id: 'appearance', title: 'Appearance', side: true, find: function () { return $('appsec').querySelector('summary'); },
-        text: 'Change the color scheme, how strong the shading is, and how much the background imagery is dimmed. The flow lines can be adjusted here too.' },
+        text: 'Change the color scheme and how strong the shading is. The flow lines can be adjusted here too.' },
       { id: 'filters', title: 'Filters', side: true, find: function () { return $('filtsec').querySelector('summary'); },
         text: 'Hide thin shallow edges, slow or fast water, and flow lines where the direction is uncertain. These only change what you see, not the numbers.' },
       { id: 'metrics', title: 'Metrics', side: true, find: function () { return $('metsec').querySelector('summary'); },
@@ -1733,11 +1866,15 @@
         text: 'Draw a line across the water to see the bed, the water surface, the speed and an estimate of the flow through it.' },
       { id: 'habitat', title: 'Habitat criteria', side: true, find: function () { return $('habsec').querySelector('summary'); },
         text: 'Set depth and velocity ranges to highlight the parts of the water that meet them.' },
+      { id: 'layers', title: 'Layers', find: function () { return $('layersbtn'); },
+        text: 'Change the background map, or dim it so the water stands out.' },
+      { id: 'locate', title: 'Where am I', find: function () { return $('locbtn'); },
+        text: 'On site? Tap this to see where you are standing. Your location stays on your phone.' },
       { id: 'switch', title: 'Tour, Terrain, Flow', find: function () { return (linkTour || linkTerrain) ? $('switcher') : null; },
         text: 'Jump to this same place in the tour or the terrain viewer.' }
     ];
     if (!simple) return all;
-    return all.filter(function (t) { return t.id === 'around' || t.id === 'switch'; }).concat(document.body.classList.contains('sfall') ? [] : [
+    return all.filter(function (t) { return t.id === 'around' || t.id === 'layers' || t.id === 'locate' || t.id === 'switch'; }).concat(document.body.classList.contains('sfall') ? [] : [
       { id: 'sflow', title: 'How much water', side: true, find: function () { return $('sflow'); }, text: 'Pick a typical day or a flood. The map changes to match.' },
       { id: 'sscen', title: 'Which plan', side: true, find: function () { return $('sscen'); }, text: 'See the river today, the proposed project, or both. With both, drag the white bar across the map.' }]);
   }
@@ -1884,7 +2021,7 @@
   // The bed is the water surface minus the depth, so it is known only where some modelled flow is wet. It is read from the highest
   // flow built for the same condition (EC, PC ...), which covers the most ground and has no ragged edge at the banks of a lower flow,
   // then from the scenario on screen. Nothing is guessed past that.
-  var xs = { list: [], sel: -1, drawing: false, start: null, cur: null, data: [], hover: null, tok: 0, plot: null, drag: null, show: { e: true, s: false }, fill: 'depth' };
+  var xs = { list: [], sel: -1, drawing: false, start: null, cur: null, data: [], hover: null, tok: 0, plot: null, drag: null, show: { e: true, s: false }, fill: 'depth', split: false };   // split: the lines ticked under Compare channels show their share of the flow
   var XS_COL = ['#ffb454', '#4fd8ff'], XS_MAX = 12;
   function escH(t) { var d = document.createElement('div'); d.textContent = t; return d.innerHTML.replace(/"/g, '&quot;'); }
   function flowUnit() { return isUS() ? 'cfs' : 'm\u00b3/s'; }
@@ -1984,7 +2121,7 @@
     if (p.distanceTo(q) < 5) return;
     var used = xs.list.map(function (x) { return x.name; }), n = 1;
     while (used.indexOf('XS ' + n) >= 0) n++;
-    var it = { a: xs.start, b: ll, name: 'XS ' + n, on: false };
+    var it = { a: xs.start, b: ll, name: 'XS ' + n, on: xs.split };
     xsOrient(it);
     xs.list.push(it); xs.sel = xs.list.length - 1;
     xsStop(); xsRefresh(); scheduleUrl();
@@ -2009,7 +2146,7 @@
   function xsSelect(i) { xs.sel = i; xs.hover = null; xsRefresh(); scheduleUrl(); }
   function xsToUrl() {
     return xs.list.map(function (it) {
-      return [it.a.lat.toFixed(6), it.a.lng.toFixed(6), it.b.lat.toFixed(6), it.b.lng.toFixed(6), it.on ? 1 : 0, it.name.replace(/[|,]/g, ' ')].join(',');
+      return [it.a.lat.toFixed(6), it.a.lng.toFixed(6), it.b.lat.toFixed(6), it.b.lng.toFixed(6), it.on && xs.split ? 1 : 0, it.name.replace(/[|,]/g, ' ')].join(',');
     }).join('|');
   }
   function xsFromUrl(t, sel) {
@@ -2019,6 +2156,8 @@
       if (c.length < 4 || !c.every(isFinite) || Math.abs(c[0]) > 85 || Math.abs(c[2]) > 85) return;
       xs.list.push({ a: L.latLng(c[0], c[1]), b: L.latLng(c[2], c[3]), on: p[4] !== '0', name: (p[5] || 'XS').slice(0, 40) });
     });
+    xs.split = xs.list.filter(function (it) { return it.on; }).length > 1;
+    if (!xs.split) xs.list.forEach(function (it) { it.on = false; });
     var i = parseInt(sel, 10);
     if (i >= 0 && i < xs.list.length) xs.sel = i;
   }
@@ -2047,13 +2186,23 @@
   function xsShare(i, k) {
     var tot = 0, n = 0;
     xs.list.forEach(function (it, j) { if (it.on && xs.data[j] && xs.data[j].s[k] && xs.data[j].s[k].dir) { tot += Math.abs(xs.data[j].s[k].q); n++; } });
-    return xs.list[i].on && n > 1 && tot > 0 ? Math.abs(xs.data[i].s[k].q) / tot * 100 : null;
+    return xs.split && xs.list[i].on && n > 1 && tot > 0 ? Math.abs(xs.data[i].s[k].q) / tot * 100 : null;
   }
   function xsRender() {
     var two = xsScens().length > 1, n = xs.list.length, has = n && xs.data.length === n;
     $('xssum').textContent = n ? n + (n === 1 ? ' line' : ' lines') : '';
     $('xsbtns').style.display = n ? 'flex' : 'none'; $('xsfoot').style.display = n ? 'block' : 'none';
-    var h = n ? '<div class="xsrow hd"><span></span><span>Flow, ' + flowUnit() + '</span><div>' + (two ? 'Left' : '') + '</div><div>' + (two ? 'Right' : '') + '</div><span></span></div>' : '';
+    if (n < 2) xs.split = false;
+    $('xslist').classList.toggle('split', xs.split);
+    $('xssplit').style.display = n > 1 ? 'block' : 'none'; $('xssplit').classList.toggle('on', xs.split);
+    $('xssplit').textContent = xs.split ? 'Stop comparing' : 'Compare channels'; $('xssplit').setAttribute('aria-pressed', xs.split ? 'true' : 'false');
+    var tick = xs.list.map(function (it, i) { return i; }).filter(function (i) { return xs.list[i].on; }), note = 'Tick one line per channel, side by side where the river divides.';
+    if (xs.split && has && tick.length > 1) {
+      var sums = xs.data[0].s.map(function (r, k) { return tick.every(function (i) { return xs.data[i].s[k].dir; }) ? fmtN(tick.reduce(function (t, i) { return t + Math.abs(xs.data[i].s[k].q); }, 0)) : 'n/a'; });
+      note = 'Together: ' + (two ? sums.join(' left, ') + ' right' : sums[0]) + ' ' + flowUnit() + '. This only makes sense for lines side by side, not one upstream of the other.';
+    }
+    $('xsplitnote').textContent = note; $('xsplitnote').style.display = xs.split ? 'block' : 'none';
+    var h = n ? '<div class="xsrow hd"><span class="tk"></span><span>Flow, ' + flowUnit() + '</span><div>' + (two ? 'Left' : '') + '</div><div>' + (two ? 'Right' : '') + '</div><span></span></div>' : '';
     xs.list.forEach(function (it, i) {
       var cell = function (k) {
         var r = has && xs.data[i].s[k];
@@ -2061,7 +2210,7 @@
         var sh = r.dir ? xsShare(i, k) : null;
         return (r.dir ? fmtN(Math.abs(r.q)) : 'n/a') + (sh === null ? '' : '<small>' + sh.toFixed(0) + '%</small>');
       };
-      h += '<div class="xsrow' + (i === xs.sel ? ' on' : '') + '" data-i="' + i + '"><input type="checkbox" title="Count this line in the flow split"' + (it.on ? ' checked' : '') + '>' +
+      h += '<div class="xsrow' + (i === xs.sel ? ' on' : '') + '" data-i="' + i + '"><input type="checkbox" class="tk" aria-label="Compare this channel" title="Compare this channel"' + (it.on ? ' checked' : '') + '>' +
         '<input type="text" maxlength="40" aria-label="Section name" value="' + escH(it.name) + '"><div>' + (two ? cell(0) : '') + '</div><div>' + (two ? cell(1) : cell(0)) + '</div>' +
         '<button type="button" title="Remove" aria-label="Remove this section">&times;</button></div>';
     });
@@ -2251,7 +2400,7 @@
   function perFrame(fn) { var w = false; return function () { if (w) return; w = true; requestAnimationFrame(function () { w = false; fn(); }); }; }
   function xsPicture() {
     var data = xs.data[xs.sel]; if (!data) return;
-    var W = 1100, H = 420 + (xsRows(data) > 1 ? 160 : 0), top = 44 + 18 * data.s.length, bot = 44, cv = document.createElement('canvas'), k = 2;
+    var W = 1100, H = 420 + (xsRows(data) > 1 ? 160 : 0), top = 44 + 18 * data.s.length, bot = 78, cv = document.createElement('canvas'), k = 2;
     cv.width = W * k; cv.height = (H + top + bot) * k;
     var c = cv.getContext('2d'), t = document.createElement('canvas'); t.width = W * k; t.height = H * k;
     var tc = t.getContext('2d'); tc.scale(k, k); var pl = xsPaint(tc, W, H, data);
@@ -2260,7 +2409,7 @@
     c.font = '12px -apple-system, Segoe UI, Roboto, sans-serif';
     data.s.forEach(function (r, j) { c.fillStyle = XS_COL[j]; c.fillText(scnLabel(r.scn) + ': ' + xsSummary(r), 14, 42 + 18 * j); });
     var div = document.createElement('div'); div.innerHTML = xsNotes(data).join(' ');
-    c.fillStyle = '#9fb2cc'; var words = ('Estimated from model rasters. ' + div.textContent + (pl && pl.ve > 1.05 ? ' Heights stretched ' + pl.ve.toFixed(1) + ' times.' : '')).split(' '), ln = '', ly = H + top + 10;
+    c.fillStyle = '#9fb2cc'; var words = ('Visualization only. ' + DISC + (builtText() ? ' Results loaded ' + builtText() + '.' : '') + ' Picture saved ' + stampText() + '. Estimated from model rasters. ' + div.textContent + (pl && pl.ve > 1.05 ? ' Heights stretched ' + pl.ve.toFixed(1) + ' times.' : '')).split(' '), ln = '', ly = H + top + 10;
     words.forEach(function (z) { if (c.measureText(ln + z).width > W - 28) { c.fillText(ln, 14, ly); ln = ''; ly += 16; } ln += z + ' '; });
     c.fillText(ln, 14, ly);
     var name = siteId + '_' + xs.list[xs.sel].name.replace(/[^A-Za-z0-9]+/g, '_') + '.png';
@@ -2272,7 +2421,7 @@
   }
   function xsSummaryCsv() {
     if (xs.data.length !== xs.list.length) return;
-    var u = manifest.units, L1 = ' (' + u.length + ')', rows = [['Section', 'Scenario', 'Flow estimate (' + (isUS() ? 'cfs' : 'm3/s') + ')', 'Share of ticked lines (%)', 'Wetted width square to flow' + L1, 'Wetted length along line' + L1, 'Area square to flow (' + u.length + '2)', 'Max depth' + L1,
+    var u = manifest.units, L1 = ' (' + u.length + ')', rows = [['Section', 'Scenario', 'Flow estimate (' + (isUS() ? 'cfs' : 'm3/s') + ')', 'Share of compared channels (%)', 'Wetted width square to flow' + L1, 'Wetted length along line' + L1, 'Area square to flow (' + u.length + '2)', 'Max depth' + L1,
       'Mean speed (' + u.velocity + ')', 'Squareness to flow (1 is square)', 'Left bank lat', 'Left bank lon', 'Right bank lat', 'Right bank lon']];
     xs.list.forEach(function (it, i) {
       xs.data[i].s.forEach(function (r, k) {
@@ -2321,6 +2470,12 @@
     $('xspts').addEventListener('click', xsPointsCsv);
     $('xscsv').addEventListener('click', xsSummaryCsv);
     $('xsclear').addEventListener('click', function () { if (window.confirm('Remove every section?')) { xs.list = []; xsSelect(-1); xsStop(); } });
+    $('xssplit').addEventListener('click', function () {
+      xs.split = !xs.split;
+      var n = xs.list.filter(function (it) { return it.on; }).length;
+      if (xs.split && n < 2 && xs.list.length === 2) xs.list.forEach(function (it) { it.on = true; });   // only two lines: they must be the pair
+      xsRender(); scheduleUrl();
+    });
     var list = $('xslist'), rowOf = function (e) { var r = e.target.closest('.xsrow'); return r && r.hasAttribute('data-i') ? +r.getAttribute('data-i') : -1; };
     list.addEventListener('click', function (e) {
       var i = rowOf(e); if (i < 0) return;
@@ -2740,6 +2895,7 @@
     });
   }
 
+  function stampText() { var d = new Date(); return dayText(d) + ', ' + d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }); }
   function decorate(c, size) {
     var cmpOn = compare && setB.scn;
     if (cmpOn) {
@@ -2809,6 +2965,15 @@
       c.fillText(ll.max.replace(' (slow speeds stretched)', ''), lx + 10 + lw, ly + 42);
       if (mode === 'velocity' && velParams().stretch) { c.textAlign = 'left'; c.fillText('slow speeds stretched', lx + 10, ly + 62); }
     }
+    // the notice travels with the picture, dated, so an old screenshot can be recognised
+    var nt = [['Visualization only. ' + DISC, true], [(builtText() ? 'Results loaded ' + builtText() + '. ' : '') + 'Picture saved ' + stampText() + '.', false]];
+    c.textBaseline = 'middle'; c.textAlign = 'center';
+    var fnt = function (b) { return (b ? '600 ' : '') + '12px -apple-system, Segoe UI, Roboto, sans-serif'; };
+    var nw = Math.max.apply(null, nt.map(function (t) { c.font = fnt(t[1]); return c.measureText(t[0]).width; })) + 20;
+    var nx = size.x / 2, ny = size.y - 62;
+    if (nx - nw / 2 < 232) { if (size.x - nw - 8 >= 232) nx = size.x - nw / 2 - 8; else ny = size.y - 130; }   // clear of the color scale
+    c.fillStyle = 'rgba(14,27,51,0.9)'; roundRect(c, nx - nw / 2, ny, nw, 38, 6); c.fill();
+    nt.forEach(function (t, k) { c.font = fnt(t[1]); c.fillStyle = k ? '#cfd9ea' : '#f2b36b'; c.fillText(t[0], nx, ny + 12 + 15 * k); });
     c.font = '11px -apple-system, Segoe UI, Roboto, sans-serif';
     c.textAlign = 'right'; c.textBaseline = 'alphabetic';
     var bd = bgSpec();

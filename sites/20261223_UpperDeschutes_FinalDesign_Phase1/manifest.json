@@ -105,6 +105,22 @@
  },
  "layers": [
   {
+   "id": "hillshade_upperdeschutesphase1_dtm_2024lidar",
+   "label": "Bare ground (hillshade), 2024 lidar",
+   "kind": "hillshade",
+   "date": "",
+   "url": "https://data.spsseg.xyz/rasters/hillshade_upperdeschutesphase1_dtm_2024lidar/{z}/{x}/{y}.webp",
+   "minzoom": 12,
+   "maxzoom": 19,
+   "bounds": [
+    -122.459811,
+    46.791263,
+    -122.39628,
+    46.810822
+   ],
+   "credit": "SPSSEG"
+  },
+  {
    "id": "url_b68882df",
    "label": "Ortho (3/31/2026, ~225cfs)",
    "kind": "",
