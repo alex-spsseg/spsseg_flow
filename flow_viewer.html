@@ -992,7 +992,37 @@
     if (b) $('qb').value = b.d.id;
   }
 
+  // Unpacking a big picture takes a moment. A helper thread does it where the browser allows, so the page does not freeze meanwhile.
+  var unpacker = null, unpackJobs = {}, unpackN = 0;
+  function startUnpacker() {
+    if (unpacker !== null) return unpacker;
+    unpacker = false;
+    if (!window.Worker || !window.OffscreenCanvas || !window.createImageBitmap || location.protocol === 'file:') return unpacker;
+    try {
+      var code = 'onmessage=function(e){var n=e.data.n;fetch(e.data.url).then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.blob()})' +
+        '.then(function(b){return createImageBitmap(b,{premultiplyAlpha:"none",colorSpaceConversion:"none"})})' +
+        '.then(function(m){var c=new OffscreenCanvas(m.width,m.height),x=c.getContext("2d",{willReadFrequently:true});x.drawImage(m,0,0);m.close();' +
+        'var d=x.getImageData(0,0,c.width,c.height);postMessage({n:n,w:c.width,h:c.height,buf:d.data.buffer},[d.data.buffer])})' +
+        '.catch(function(){postMessage({n:n,bad:1})})}';
+      var w = new Worker(URL.createObjectURL(new Blob([code], { type: 'text/javascript' })));
+      w.onmessage = function (e) {
+        var j = unpackJobs[e.data.n]; delete unpackJobs[e.data.n]; if (!j) return;
+        if (e.data.bad) j.reject(new Error('unpack')); else j.resolve(new ImageData(new Uint8ClampedArray(e.data.buf), e.data.w, e.data.h));
+      };
+      w.onerror = function () { unpacker = false; Object.keys(unpackJobs).forEach(function (k) { unpackJobs[k].reject(new Error('unpack')); delete unpackJobs[k]; }); };
+      unpacker = w;
+    } catch (e) { unpacker = false; }
+    return unpacker;
+  }
   function loadImg(url) {
+    var w = startUnpacker();
+    if (!w) return loadImgHere(url);
+    return new Promise(function (resolve, reject) {
+      unpackJobs[++unpackN] = { resolve: resolve, reject: reject };
+      w.postMessage({ n: unpackN, url: new URL(url, location.href).href });
+    }).catch(function () { return loadImgHere(url); });
+  }
+  function loadImgHere(url) {
     return new Promise(function (resolve, reject) {
       var im = new Image();
       im.onload = function () {
@@ -1020,12 +1050,17 @@
       });
     });
   }
+  var loading = {};
   function loadScenario(id) {
     if (cache[id]) return Promise.resolve(cache[id]);
-    return Promise.all([loadChecked('depth_' + id + '.png'), loadChecked('flow_' + id + '.png')]).then(function (r) {
+    if (loading[id]) return loading[id];   // asked for twice at once: share the one download
+    var done = function () { delete loading[id]; };
+    loading[id] = Promise.all([loadChecked('depth_' + id + '.png'), loadChecked('flow_' + id + '.png')]).then(function (r) {
       var d = (manifest.discharges.filter(function (x) { return x.id === id; })[0]) || { id: id, label: id };
       return (cache[id] = { id: id, meta: d, depth: r[0], flow: r[1], fills: {} });
     });
+    loading[id].then(done, done);
+    return loading[id];
   }
 
   // Colour raster for one scenario and one shading mode, built once and kept.
@@ -1140,7 +1175,7 @@
   function ensureWse(sc) {
     if (sc.wse !== undefined) return Promise.resolve(sc);
     if (!sc.meta.wse) { sc.wse = null; return Promise.resolve(sc); }
-    return loadChecked('wse_' + sc.id + '.png').then(function (im) { sc.wse = im; return sc; }, function () { sc.wse = null; return sc; });
+    return sc.wseWait || (sc.wseWait = loadChecked('wse_' + sc.id + '.png').then(function (im) { sc.wse = im; return sc; }, function () { sc.wse = null; return sc; }));
   }
   // Loads whatever the current difference needs (the water surface images load only when asked for).
   function prepDiff() {
@@ -1897,9 +1932,9 @@
     return { d: d, w: w, v: v / sw, cut: F[k + 2] === 255 && manifest.overSpeed === undefined, ux: ux, uy: uy,
              q: (D[k] * 256 + D[k + 1]) / 65535 * manifest.maxDepth * speedAt(scn, k) };
   }
-  function xsCalc(it, scns, beds) {
+  function xsCalc(it, scns, beds, quick) {
     var a = xsPix(it.a), b = xsPix(it.b), dx = b.x - a.x, dy = b.y - a.y, len = Math.sqrt(dx * dx + dy * dy);
-    var unit = Math.sqrt(pxAreaM2()) / (isUS() ? 0.3048 : 1), n = Math.max(2, Math.min(6000, Math.ceil(len * 4))), ds = len * unit / n;
+    var unit = Math.sqrt(pxAreaM2()) / (isUS() ? 0.3048 : 1), n = Math.max(2, Math.min(quick ? 400 : 6000, Math.ceil(len * 4))), ds = len * unit / n;
     var tx = dx / (len || 1), ty = dy / (len || 1), rel = scns.some(function (s) { return !s.wse; });
     var out = { n: n, len: len * unit, ds: ds, rel: rel, s: [] };
     scns.forEach(function (scn, k) {
@@ -1966,6 +2001,7 @@
     if (scopeState.drawing) clearPoly();
     if (xs.list.length >= XS_MAX) { $('xshint').textContent = 'That is the most a link can hold (' + XS_MAX + '). Remove one first.'; return; }
     xs.drawing = true; xs.start = xs.cur = null; hideProbe();
+    xsScens().forEach(function (s) { ensureWse(s); var id = xsBedId(s); if (id) loadScenario(id).then(ensureWse).catch(function () {}); });   // ready by the second click
     map.doubleClickZoom.disable(); map.getContainer().style.cursor = 'crosshair';
     $('xsdraw').textContent = 'Cancel'; $('xshint').textContent = 'Click one bank on the map.';
     if (window.innerWidth < 700) $('panel').classList.add('collapsed');
@@ -1999,15 +2035,13 @@
       [p, q].forEach(function (e, k) { h += '<circle' + (simple ? '' : ' class="grab"') + ' data-i="' + i + '" data-e="' + (k ? 'b' : 'a') + '" cx="' + e.x + '" cy="' + e.y + '" r="' + (sel ? 8 : 5) + '" fill="#132447" stroke="#fff" stroke-width="2"/>';
         if (sel) h += '<text x="' + e.x + '" y="' + (e.y + 3.2) + '" text-anchor="middle" style="font-size:9px;stroke:none">' + (k ? 'R' : 'L') + '</text>'; });
       h += '<text x="' + (q.x + 11) + '" y="' + (q.y + 4) + '">' + escH(it.name) + '</text>';
-      if (sel && xs.hover != null) {
-        h += '<circle cx="' + (p.x + (q.x - p.x) * xs.hover) + '" cy="' + (p.y + (q.y - p.y) * xs.hover) + '" r="6" fill="#ff5a5a" stroke="#fff" stroke-width="2"/>';
-      }
+      if (sel) h += '<circle id="xsdot" style="display:none" r="6" fill="#ff5a5a" stroke="#fff" stroke-width="2"/>';
     });
     if (xs.start) {
       var s = map.latLngToContainerPoint(xs.start), c = map.latLngToContainerPoint(xs.cur);
       h += line(s, c, true) + '<circle cx="' + s.x + '" cy="' + s.y + '" r="6" fill="#132447" stroke="#fff" stroke-width="2"/>';
     }
-    $('xslayer').innerHTML = h;
+    $('xslayer').innerHTML = h; xsDot();
   }
   // ---- the list in the panel
   function xsShare(i, k) {
@@ -2050,7 +2084,25 @@
     else { var vp = velParams(), t = p.v / vp.vmax; velColor(vp.stretch ? Math.sqrt(Math.min(1, t)) : t, o); }
     return 'rgb(' + Math.round(o[0]) + ',' + Math.round(o[1]) + ',' + Math.round(o[2]) + ')';
   }
-  function xsPaint(c, W, H, data, hover) {
+  // The readout under the mouse. It is drawn over a finished chart, so moving the mouse never repaints the chart itself.
+  function xsPaintHover(c, data, hover) {
+    var pl = xs.plot, u = manifest.units, W = pl.W, T0 = pl.T0, end = pl.end, two = pl.two;
+    var x = function (d) { return pl.L0 + (d / data.len - pl.f0) / (pl.f1 - pl.f0) * (W - pl.L0 - pl.R0); };
+    c.font = '11px -apple-system, Segoe UI, Roboto, sans-serif'; c.textBaseline = 'middle';
+    var hx = x(hover * data.len);
+    c.strokeStyle = 'rgba(255,255,255,.7)'; c.lineWidth = 1; c.beginPath(); c.moveTo(hx, T0); c.lineTo(hx, end); c.stroke();
+    var i = Math.min(data.n - 1, Math.floor(hover * data.n)), t = ['At ' + (hover * data.len).toFixed(1) + ' ' + u.length], col = ['#fff'];
+    data.s.forEach(function (r, k) {
+      var p = r.pts[i], b = r.bed[i];
+      t.push((two ? (k ? 'R: ' : 'L: ') : '') + (p ? 'depth ' + p.d.toFixed(2) + ' ' + u.length + ', ' + p.v.toFixed(2) + ' ' + u.velocity : 'dry') + (data.rel ? '' : b === null ? ', elevation unknown' : ', bed ' + b.toFixed(2)));
+      col.push(XS_COL[k]);
+    });
+    var w = Math.max.apply(null, t.map(function (z) { return c.measureText(z).width; })) + 14, bx = hx + 10 + w > W ? hx - 10 - w : hx + 10;
+    bx = Math.max(2, bx);
+    c.fillStyle = 'rgba(9,17,36,.93)'; roundRect(c, bx, T0 + 4, w, 8 + 15 * t.length, 5); c.fill();
+    c.textAlign = 'left'; t.forEach(function (z, j) { c.fillStyle = col[j]; c.fillText(z, bx + 7, T0 + 16 + 15 * j); });
+  }
+  function xsPaint(c, W, H, data) {
     var u = manifest.units, small = W < 560, L0 = 46, R0 = 12, T0 = 24, E = xs.show.e, S = xs.show.s, rows = xsRows(data), two = data.s.length > 1;
     var end = H - 30, vh = S ? (E ? Math.round((end - T0) * 0.25) : end - T0) : 0, bot = E && S ? end - vh - 22 : end;   // bottom of the elevation part
     var rowGap = 20, bh = E ? (bot - T0 - (rows - 1) * rowGap) / rows : 0, vt = end - vh;
@@ -2090,7 +2142,8 @@
         c.closePath();
         if (xs.fill === 'plain') { c.fillStyle = k ? 'rgba(79,216,255,.16)' : 'rgba(255,180,84,.16)'; c.fill(); c.restore(); return; }
         c.clip();
-        for (i = q[0]; i <= q[1]; i++) { var X = x(i * data.ds); c.fillStyle = xsColor(r.pts[i], tmp); c.fillRect(X, T0 - 4, x((i + 1) * data.ds) - X + 0.7, end - T0 + 8); }
+        var st = Math.max(1, Math.floor(data.ds > 0 ? 1 / (x(data.ds) - x(0)) : 1));
+        for (i = q[0]; i <= q[1]; i += st) { var X = x(i * data.ds); c.fillStyle = xsColor(r.pts[i], tmp); c.fillRect(X, T0 - 4, x((i + st) * data.ds) - X + 0.7, end - T0 + 8); }
         c.restore();
       });
     }
@@ -2143,21 +2196,7 @@
       for (var q = 0; q < bw; q++) { c.fillStyle = xsColor({ d: q / bw * top1.m, v: q / bw * top1.m }, tmp); c.fillRect(kx - bw + q, 5, 1.2, 8); }
       kx -= bw + 5; c.fillStyle = '#cbd8ec'; c.fillText((xs.fill === 'depth' ? 'Depth' : 'Velocity') + ' 0', kx, 9);
     }
-    if (hover != null) {
-      var hx = x(hover * data.len);
-      c.strokeStyle = 'rgba(255,255,255,.7)'; c.lineWidth = 1; c.beginPath(); c.moveTo(hx, T0); c.lineTo(hx, end); c.stroke();
-      var i = Math.min(data.n - 1, Math.floor(hover * data.n)), t = ['At ' + (hover * data.len).toFixed(1) + ' ' + u.length], col = ['#fff'];
-      data.s.forEach(function (r, k) {
-        var p = r.pts[i], b = r.bed[i];
-        t.push((two ? (k ? 'R: ' : 'L: ') : '') + (p ? 'depth ' + p.d.toFixed(2) + ' ' + u.length + ', ' + p.v.toFixed(2) + ' ' + u.velocity : 'dry') + (data.rel ? '' : b === null ? ', elevation unknown' : ', bed ' + b.toFixed(2)));
-        col.push(XS_COL[k]);
-      });
-      var w = Math.max.apply(null, t.map(function (z) { return c.measureText(z).width; })) + 14, bx = hx + 10 + w > W ? hx - 10 - w : hx + 10;
-      bx = Math.max(2, bx);
-      c.fillStyle = 'rgba(9,17,36,.93)'; roundRect(c, bx, T0 + 4, w, 8 + 15 * t.length, 5); c.fill();
-      c.textAlign = 'left'; t.forEach(function (z, j) { c.fillStyle = col[j]; c.fillText(z, bx + 7, T0 + 16 + 15 * j); });
-    }
-    return { L0: L0, R0: R0, W: W, f0: s0 / data.len, f1: s1 / data.len, ve: E ? (bh / (hi - lo)) / ((W - L0 - R0) / (s1 - s0)) : 0 };
+    return { L0: L0, R0: R0, W: W, T0: T0, end: end, two: two, f0: s0 / data.len, f1: s1 / data.len, ve: E ? (bh / (hi - lo)) / ((W - L0 - R0) / (s1 - s0)) : 0 };
   }
   function xsSummary(r) {
     var u = manifest.units;
@@ -2184,21 +2223,38 @@
     $('xselev').classList.toggle('on', xs.show.e); $('xsspeed').classList.toggle('on', xs.show.s); $('xsfill').value = xs.fill;
     var cv = $('xsc'); cv.style.height = Math.min(xsHeight(data, window.innerWidth <= 1000), Math.round(window.innerHeight * 0.5)) + 'px';
     var w = cv.clientWidth, h = cv.clientHeight, dpr = window.devicePixelRatio || 1;
-    cv.width = w * dpr; cv.height = h * dpr;
-    var c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0);
-    xs.plot = xsPaint(c, w, h, data, xs.hover);
+    var pw = Math.round(w * dpr), ph = Math.round(h * dpr), base = xs.base || (xs.base = document.createElement('canvas'));
+    if (cv.width !== pw || cv.height !== ph) { cv.width = pw; cv.height = ph; }
+    if (base.width !== pw || base.height !== ph) { base.width = pw; base.height = ph; }
+    var c = base.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0);
+    xs.plot = xsPaint(c, w, h, data);
+    xsHoverDraw();
     var o = data.s.map(function (r, k) { return '<span style="color:' + XS_COL[k] + '">' + escH(scnLabel(r.scn)) + ':</span> ' + xsSummary(r); });
     var nt = xsNotes(data), warn = nt.filter(function (z) { return z.indexOf('class="w"') > 0; }), rest = nt.filter(function (z) { return z.indexOf('class="w"') < 0; });
     if (xs.plot && xs.plot.ve > 1.05) o.push('Heights are stretched ' + xs.plot.ve.toFixed(xs.plot.ve < 10 ? 1 : 0) + ' times, so banks look steeper than they are.');
     $('xsnote').innerHTML = o.join('<br>') + '<button class="i" type="button" aria-label="About this chart" title="About this chart">i</button>' + (warn.length ? '<br>' + warn.join(' ') : '') +
       (xs.more ? '<br>Estimated from the model. ' + rest.join(' ') : '');
   }
+  function xsHoverDraw() {
+    var cv = $('xsc'), c = cv.getContext('2d'), data = xs.sel >= 0 && xs.data[xs.sel], dpr = window.devicePixelRatio || 1;
+    if (!data || !xs.base) return;
+    c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, cv.width, cv.height); c.drawImage(xs.base, 0, 0);
+    if (xs.plot && xs.hover != null) { c.setTransform(dpr, 0, 0, dpr, 0, 0); xsPaintHover(c, data, xs.hover); }
+  }
+  function xsDot() {   // the matching red dot on the map
+    var d = $('xsdot'), it = xs.list[xs.sel]; if (!d || !it) return;
+    if (xs.hover == null) { d.style.display = 'none'; return; }
+    var p = map.latLngToContainerPoint(it.a), q = map.latLngToContainerPoint(it.b);
+    d.setAttribute('cx', p.x + (q.x - p.x) * xs.hover); d.setAttribute('cy', p.y + (q.y - p.y) * xs.hover); d.style.display = '';
+  }
+  // run at most once per screen refresh, however many mouse events arrive
+  function perFrame(fn) { var w = false; return function () { if (w) return; w = true; requestAnimationFrame(function () { w = false; fn(); }); }; }
   function xsPicture() {
     var data = xs.data[xs.sel]; if (!data) return;
     var W = 1100, H = 420 + (xsRows(data) > 1 ? 160 : 0), top = 44 + 18 * data.s.length, bot = 44, cv = document.createElement('canvas'), k = 2;
     cv.width = W * k; cv.height = (H + top + bot) * k;
     var c = cv.getContext('2d'), t = document.createElement('canvas'); t.width = W * k; t.height = H * k;
-    var tc = t.getContext('2d'); tc.scale(k, k); var pl = xsPaint(tc, W, H, data, null);
+    var tc = t.getContext('2d'); tc.scale(k, k); var pl = xsPaint(tc, W, H, data);
     c.scale(k, k); c.fillStyle = '#0e1b33'; c.fillRect(0, 0, W, H + top + bot); c.drawImage(t, 0, top, W, H);
     c.textBaseline = 'middle'; c.fillStyle = '#fff'; c.font = '600 16px -apple-system, Segoe UI, Roboto, sans-serif'; c.fillText(manifest.title + ': ' + xs.list[xs.sel].name, 14, 20);
     c.font = '12px -apple-system, Segoe UI, Roboto, sans-serif';
@@ -2249,7 +2305,8 @@
   function setupSections() {
     ['move', 'zoom', 'viewreset', 'resize'].forEach(function (ev) { map.on(ev, xsDraw); });
     map.on('resize', xsChart);
-    map.on('mousemove', function (e) { if (xs.start) { xs.cur = e.latlng; xsDraw(); } });
+    var drawSoon = perFrame(xsDraw);
+    map.on('mousemove', function (e) { if (xs.start) { xs.cur = e.latlng; drawSoon(); } });
     $('xsdraw').addEventListener('click', function () { if (xs.drawing) xsStop(); else xsStart(); });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && xs.drawing) xsStop(); });
     $('xsclose').addEventListener('click', function () { xsSelect(-1); });
@@ -2286,9 +2343,13 @@
       if (!xs.drag) return;
       var r = $('map').getBoundingClientRect(), it = xs.list[xs.drag.i];
       it[xs.drag.e] = map.containerPointToLatLng([e.clientX - r.left, e.clientY - r.top]); xs.drag.moved = true;
-      if (xs.scns && xs.data[xs.drag.i]) xs.data[xs.drag.i] = xsCalc(it, xs.scns, xs.beds);
-      if (!xs.drag.wait) { xs.drag.wait = true; requestAnimationFrame(function () { if (xs.drag) xs.drag.wait = false; xsRender(); }); }
+      dragSoon();
     }
+    var dragSoon = perFrame(function () {
+      var d = xs.drag; if (!d) return;
+      if (xs.scns && xs.data[d.i]) xs.data[d.i] = xsCalc(xs.list[d.i], xs.scns, xs.beds, true);
+      xsDraw(); xsChart();
+    });
     function dragEnd() {
       window.removeEventListener('pointermove', dragMove); window.removeEventListener('pointerup', dragEnd); window.removeEventListener('pointercancel', dragEnd);
       var d = xs.drag; xs.drag = null;
@@ -2302,13 +2363,13 @@
       xs.drag = { i: +i, e: e.target.getAttribute('data-e') };
       window.addEventListener('pointermove', dragMove); window.addEventListener('pointerup', dragEnd); window.addEventListener('pointercancel', dragEnd);
     });
-    var cv = $('xsc');
+    var cv = $('xsc'), hoverSoon = perFrame(function () { xsHoverDraw(); xsDot(); });
     cv.addEventListener('pointermove', function (e) {
       if (!xs.plot) return;
       var f = (e.clientX - cv.getBoundingClientRect().left - xs.plot.L0) / (xs.plot.W - xs.plot.L0 - xs.plot.R0);
-      xs.hover = f >= 0 && f <= 1 ? xs.plot.f0 + f * (xs.plot.f1 - xs.plot.f0) : null; xsChart(); xsDraw();
+      xs.hover = f >= 0 && f <= 1 ? xs.plot.f0 + f * (xs.plot.f1 - xs.plot.f0) : null; hoverSoon();
     });
-    cv.addEventListener('pointerleave', function () { xs.hover = null; xsChart(); xsDraw(); });
+    cv.addEventListener('pointerleave', function () { xs.hover = null; hoverSoon(); });
   }
 
   // ---- shareable links ------------------------------------------------------
@@ -2511,9 +2572,14 @@
     c.globalAlpha = 1;
   }
 
+  var lastFrame = 0;
   function frame() {
     requestAnimationFrame(frame);
     if (!setA.scn || !manifest || paused || !linesOn) return;
+    // Fast screens (120 Hz and up) skip frames, so the water moves at the same pace as on a 60 Hz screen and does not eat the graphics card.
+    var now = performance.now();
+    if (now - lastFrame < 12.4) return;
+    lastFrame = now;
     var size = map.getSize();
     ctx.globalCompositeOperation = 'destination-in';
     ctx.fillStyle = 'rgba(0,0,0,' + $('trail').value + ')';

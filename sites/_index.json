@@ -1,9 +1,15 @@
 [
  {
+  "site": "demo",
+  "title": "Demo meander (synthetic)",
+  "discharges": 2,
+  "updated": "2026-10-30"
+ },
+ {
   "site": "greenwater_test",
   "title": "Greenwater RM4.0 Flow Model Viewer",
   "discharges": 12,
-  "updated": "2026-11-10",
+  "updated": "2026-12-28",
   "thumb": "sites/greenwater_test/thumb.png"
  },
  {

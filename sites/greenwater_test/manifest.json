@@ -2,30 +2,33 @@
  "site": "greenwater_test",
  "title": "Greenwater RM4.0 Flow Model Viewer",
  "description": "",
- "width": 1646,
- "height": 2048,
+ "tour_url": "https://alex-spsseg.github.io/wria10_Greenwater/index.html?tour=20261002",
+ "terrain_url": "https://alex-spsseg.github.io/spsseg_terrain/terrain_viewer.html?site=greenwater2026dtm_merged",
+ "width": 1537,
+ "height": 2068,
  "bounds3857": [
-  -13537887.203686647,
-  5961350.86291098,
-  -13534911.395012265,
-  5965053.448673517
+  -13537163.05,
+  5961475.2,
+  -13535096.806077663,
+  5964255.25
  ],
  "bounds4326": [
   [
-   47.11796866051812,
-   -121.61290989757805
+   47.11872872219011,
+   -121.60640471433037
   ],
   [
-   47.1405975889621,
-   -121.58617775342991
+   47.135720087715434,
+   -121.58784332936882
   ]
  ],
- "maxDepth": 11.685798645019531,
- "maxSpeed": 11.974763870239258,
+ "maxDepth": 11.696504592895508,
+ "maxSpeed": 11.986546516418457,
+ "overSpeed": 10.149781227111816,
  "confidence": true,
- "built": 1794328689,
- "wseMin": 1842.478759765625,
- "wseMax": 1934.6444091796875,
+ "built": 1798491433,
+ "wseMin": 1842.4716796875,
+ "wseMax": 1934.648193359375,
  "units": {
   "length": "ft",
   "velocity": "ft/s"
@@ -128,11 +131,10 @@
    "wse": true
   }
  ],
+ "layers": [],
  "basemap": {
   "url": "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
   "attribution": "Esri, Maxar, Earthstar Geographics",
   "maxNativeZoom": 19
- },
- "tour_url": "https://alex-spsseg.github.io/wria10_Greenwater/index.html?tour=20261002",
- "terrain_url": "https://alex-spsseg.github.io/spsseg_terrain/terrain_viewer.html?site=greenwater2026dtm_merged"
+ }
 }

@@ -1,0 +1,47 @@
+{
+ "site": "demo",
+ "title": "Demo meander (synthetic)",
+ "width": 500,
+ "height": 321,
+ "bounds3857": [
+  -13682040.484638887,
+  5948231.361214228,
+  -13680572.244753473,
+  5949173.971220664
+ ],
+ "bounds4326": [
+  [
+   47.03770928582479,
+   -122.90786085293176
+  ],
+  [
+   47.043479792672684,
+   -122.89467142963353
+  ]
+ ],
+ "maxDepth": 4.4307427406311035,
+ "maxSpeed": 3.7687931060791016,
+ "units": {
+  "length": "ft",
+  "velocity": "ft/s"
+ },
+ "discharges": [
+  {
+   "id": "Q2",
+   "name": "Q2",
+   "label": "Low flow",
+   "value": "synthetic"
+  },
+  {
+   "id": "Q100",
+   "name": "Q100",
+   "label": "Flood flow",
+   "value": "synthetic"
+  }
+ ],
+ "basemap": {
+  "url": "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+  "attribution": "Esri, Maxar, Earthstar Geographics",
+  "maxNativeZoom": 19
+ }
+}
