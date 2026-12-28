@@ -103,5 +103,23 @@
   "attribution": "Esri, Maxar, Earthstar Geographics",
   "maxNativeZoom": 19
  },
- "layers": []
+ "layers": [
+  {
+   "id": "url_b68882df",
+   "label": "Ortho (3/31/2026, ~225cfs)",
+   "kind": "",
+   "date": "",
+   "url": "https://tiles.arcgis.com/tiles/buuvDFFARQiOEbVZ/arcgis/rest/services/Oriented_Imagery_attempt__2_WTL1/MapServer/tile/{z}/{y}/{x}",
+   "minzoom": 14,
+   "maxzoom": 20,
+   "bounds": [
+    -122.453797,
+    46.793426,
+    -122.418288,
+    46.802918
+   ],
+   "credit": "",
+   "added": true
+  }
+ ]
 }

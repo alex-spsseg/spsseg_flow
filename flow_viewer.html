@@ -2495,13 +2495,30 @@
     }
     return (vw.i1 - vw.i0) * Math.abs(vw.sx) * (vw.j1 - vw.j0) * Math.abs(vw.sy) * wet / (N * N);
   }
+  // Counting the wet cells in view is only redone when the view or the scenario changes, not many times a second
+  function wetArea(set, vw) {
+    var k = [set.scn.id, vw.tlx, vw.tly, vw.sx, map.getSize().x, map.getSize().y].join(',');
+    if (set.wetKey !== k) { set.wetKey = k; set.wet = visibleWetArea(set.scn, vw); }
+    return set.wet;
+  }
+  // A computer that cannot keep up gets fewer particles, a step at a time, until the motion is smooth. 1 is the full number.
+  // If fewer particles make no difference (a 30 Hz screen, or a browser saving battery), the full number comes back for good.
+  var easy = 1, slowN = 0, seenN = 0, paceDone = false;
+  function watchPace(gap) {
+    if (paceDone) return;
+    if (gap > 250) { slowN = seenN = 0; return; }   // the tab was hidden or something else was loading
+    seenN++; if (gap > 24) slowN++;
+    if (seenN < 90) return;
+    if (slowN > 27) { if (easy > 0.3) easy = Math.max(0.3, easy * 0.75); else { easy = 1; paceDone = true; } }
+    slowN = seenN = 0;
+  }
   function setParticleCount() {
     if (!manifest || !map) return;
     var vw = computeView(), dens = +$('dens').value;
     var cap = (compare ? 14000 : 22000) * (window.innerWidth < 700 ? 0.5 : 1);
     [setA, setB].forEach(function (set) {
       var want = 0;
-      if (set.scn && vw.ok && !(set === setB && isDiff())) want = Math.max(300, Math.min(cap, Math.round(dens * DENS_K * visibleWetArea(set.scn, vw))));
+      if (set.scn && vw.ok && !(set === setB && isDiff())) want = Math.max(300, Math.round(easy * Math.min(cap, dens * DENS_K * wetArea(set, vw))));
       while (set.particles.length < want) set.particles.push({ i: 0, j: 0, pi: 0, pj: 0, life: 0 });
       if (set.particles.length > want) set.particles.length = want;
     });
@@ -2579,7 +2596,7 @@
     // Fast screens (120 Hz and up) skip frames, so the water moves at the same pace as on a 60 Hz screen and does not eat the graphics card.
     var now = performance.now();
     if (now - lastFrame < 12.4) return;
-    lastFrame = now;
+    watchPace(now - lastFrame); lastFrame = now;
     var size = map.getSize();
     ctx.globalCompositeOperation = 'destination-in';
     ctx.fillStyle = 'rgba(0,0,0,' + $('trail').value + ')';
@@ -2651,7 +2668,7 @@
 
   // ---- save picture ------------------------------------------------------
   function tileUrl(tpl, z, x, y) {
-    return tpl.replace('{z}', z).replace('{x}', x).replace('{y}', y).replace('{s}', 'a');
+    return tpl.replace('{z}', z).replace('{x}', x).replace('{y}', y).replace('{-y}', Math.pow(2, z) - 1 - y).replace('{s}', 'a');
   }
   // Draws the basemap tiles that are on screen. Resolves with how many tiles drew.
   function drawBasemap(c, size) {
