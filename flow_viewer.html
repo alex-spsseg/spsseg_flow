@@ -56,7 +56,6 @@
   #lineopts.off { opacity: 0.4; pointer-events: none; }
   .viewblock { margin-top: 6px; }
   #switcher { position: absolute; z-index: 1000; top: 12px; left: 364px; }
-  @media (max-width: 700px) { #switcher { top: auto; bottom: calc(46px + env(safe-area-inset-bottom, 0px)); left: 50%; transform: translateX(-50%); } }
   #toggle, #helpbtn { width: auto !important; margin: 0 !important; padding: 2px 9px !important; }
   #helpbtn { font-weight: 700; min-width: 28px; }
   .hb { display: flex; gap: 5px; flex: none; }
@@ -163,7 +162,7 @@
   #xspanel .xh .tg button:first-child { border-radius: 6px 0 0 6px; } #xspanel .xh .tg button:last-child { border-radius: 0 6px 6px 0; }
   #xspanel .xh .tg button.on { background: #019fc4; border-color: #019fc4; }
   #xspanel select { background: #132447; color: #fff; border: 1px solid #1b3f95; border-radius: 6px; padding: 3px 5px; font-size: 12px; flex: none; }
-  @media (max-width: 700px) { #xspanel .xh { flex-wrap: wrap; } }
+  @media (max-width: 700px) { #xspanel .xh { gap: 4px; } #xspanel .xh button { padding: 4px 7px; } #xspanel select { max-width: 86px; } }
   #simp, #tosimple { display: none; }
   body.simple #simp { display: block; }
   body.simple #panel .body > .viewblock, body.simple #panel .body > details, body.simple #save, body.simple #sub, body.simple #tofull0 { display: none; }
@@ -180,14 +179,6 @@
   #panel #simp .seg3 button:disabled { opacity: .4; cursor: default; }
   #panel #sxs button { text-align: left; margin-top: 5px; } #panel #sxs button.on { border-color: #019fc4; background: rgba(1,159,196,.25); }
   #panel button.quiet { background: none; border: none; color: #5fd6f0; font-size: 12px; padding: 4px 0; text-align: left; }
-  @media (max-width: 700px) {   /* phone, simple view: controls along the bottom, map above */
-    body.simple #panel { top: auto; bottom: 0; left: 0; width: 100%; max-width: 100%; max-height: 52%; border-radius: 12px 12px 0 0; padding: 10px 14px; }
-    body.simple .subrow { position: absolute; right: 52px; top: 10px; margin: 0; } body.simple #panel h1 { font-size: 14px; padding-right: 120px; }
-    body.simple #simp .lab { margin-top: 7px; } body.simple #ssum { margin-top: 8px; } body.simple #sflowh, body.simple #legend { display: none !important; }
-    body.simple #switcher { top: 48px; bottom: auto; left: 10px; transform: none; }
-    body.simple .leaflet-bottom, body.simple #xspanel { bottom: var(--ph, 0px); }
-    body.simple.xsopen #panel .body { display: none; }
-  }
   body.simple #xspanel .tg, body.simple #xsfill, body.simple #xsexp { display: none; }
   .pop { position: absolute; z-index: 1200; display: none; background: #132447; border: 1px solid #019fc4; border-radius: 8px; padding: 4px; box-shadow: 0 3px 12px rgba(0,0,0,.5); }
   .pop button { display: block; width: 100%; text-align: left; background: none; border: none; color: #fff; font-size: 13px; padding: 8px 10px; border-radius: 5px; cursor: pointer; white-space: nowrap; }
@@ -229,18 +220,35 @@
   #discpop { left: 50%; transform: translateX(-50%); bottom: 28px; width: min(380px, calc(100% - 20px)); padding: 12px 14px; color: #e8eef7; font-size: 13px; line-height: 1.5; border-color: #b98a45; }
   #discpop a { color: #5fd6f0; } #discpop p { margin: 0 0 8px; } #discpop p:last-of-type { margin: 0; color: #9fb2cc; font-size: 12px; } #discpop b { color: #f2b36b; }
   @media (max-width: 1000px) { #disc { bottom: 20px; } #discpop { bottom: 46px; } #xspanel { bottom: 46px !important; } }
-  @media (max-width: 700px) {
-    #disc { bottom: 44px; white-space: normal; width: max-content; text-align: center; } #disc .more { display: none; } #discpop { bottom: 84px; } #xspanel { bottom: 84px !important; }
-    body:not(.simple) #switcher { bottom: 86px; } #legend { bottom: 136px; }
-    body.simple #disc { bottom: calc(var(--ph, 0px) + 44px); } body.simple #discpop, body.simple #xspanel { bottom: calc(var(--ph, 0px) + 84px) !important; }
-  }
   #probedot { position: absolute; z-index: 1049; display: none; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%;
     border: 2px solid #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.6); pointer-events: none; }
   .leaflet-tooltip.pin-tip { background: rgba(14,27,51,0.92); color: #fff; border: 1px solid #ff9f1c; font-weight: 600; font-size: 12px; }
   .leaflet-tooltip-top.pin-tip::before { border-top-color: #ff9f1c; }
   .leaflet-popup-content-wrapper { background: #132447; color: #e8eef7; border: 1px solid #1b3f95; }
   .leaflet-popup-tip { background: #132447; }
-  @media (max-width: 700px) { #panel { width: 250px; } }
+  #panel select { color-scheme: dark; }
+  #disc .short { display: none; }
+  /* phones: the controls are a sheet along the bottom, the map stays clear above it. --ph is the height of the sheet. */
+  @media (max-width: 700px) {
+    #panel { top: auto; bottom: 0; left: 0; width: 100%; max-width: 100%; max-height: 52%; border-radius: 12px 12px 0 0; border-width: 1px 0 0; padding: 10px 14px calc(10px + env(safe-area-inset-bottom, 0px)); }
+    #panel .head { align-items: center; } #panel h1 { font-size: 15px; margin: 0; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    #panel .hb button { padding: 5px 11px !important; }
+    #panel.collapsed .subrow { display: none; }
+    #panel .headbtns button { padding: 5px 11px; }
+    body.simple .subrow { position: absolute; right: 100px; top: 10px; margin: 0; } body.simple #panel h1 { padding-right: 116px; }
+    body.simple #panel.collapsed h1 { padding-right: 0; }
+    #simp .lab { margin-top: 7px; } #ssum { margin-top: 8px; } body.simple #sflowh { display: none; }
+    details.sec > summary { padding: 9px 0 4px; }
+    #switcher { top: 10px; left: 10px; } body:has(#panel.cmp) #switcher { top: 48px; }
+    #legend { top: 60px; bottom: auto; left: 10px; right: auto; width: 148px; padding: 5px 8px; font-size: 10px; } body:has(#panel.cmp) #legend { top: 98px; }
+    .leaflet-bottom { bottom: var(--ph, 0px); }
+    #disc { left: auto; right: 6px; transform: none; bottom: calc(var(--ph, 0px) + 21px); max-width: calc(100% - 116px); } #disc .full, #disc .more { display: none; } #disc .short { display: inline; }
+    #discpop { bottom: calc(var(--ph, 0px) + 48px); }
+    #xspanel { bottom: calc(var(--ph, 0px) + 46px) !important; }
+    #probe { z-index: 991; } #probedot { z-index: 990; }   /* under the sheet, never over the controls */
+    body.simple.xsopen #panel .body { display: none; }
+    body.xsopen:not(.simple):has(#panel:not(.collapsed)) #xspanel { display: none !important; }   /* one or the other: there is no room for both */
+  }
 </style>
 </head>
 <body>
@@ -819,7 +827,8 @@
     $('save').addEventListener('click', exportPng);
     $('link').addEventListener('click', function () { if (simple) copyLink('simple'); else popAt($('linkpop'), $('link')); });
     setupSimple();
-    $('toggle').addEventListener('click', function () { $('panel').classList.toggle('collapsed'); });
+    $('toggle').addEventListener('click', function () { $('panel').classList.toggle('collapsed'); if (onPhone()) hideProbe(); });
+    $('panel').querySelector('.head').addEventListener('click', function (e) { if (onPhone() && !e.target.closest('button')) $('toggle').click(); });
     if (window.innerWidth < 700 && !simple) $('panel').classList.add('collapsed');
     $('densv').textContent = (+$('dens').value).toFixed(1) + 'x';
     $('spdv').textContent = $('spd').value + 'x';
@@ -829,6 +838,7 @@
         if (!d.open) return;
         if (d.id === 'metsec') wantTop();
         secs.forEach(function (o) { if (o !== d && o.open) o.open = false; });
+        if (onPhone()) $('panel').scrollTop += d.getBoundingClientRect().top - $('panel').getBoundingClientRect().top - 4;
       });
     });
     function tipSelect(el) { if (el && el.tagName === 'SELECT' && el.selectedIndex >= 0) el.title = el.options[el.selectedIndex].text; }
@@ -930,10 +940,10 @@
   function builtText() { return manifest.built ? dayText(new Date(manifest.built * 1000)) : ''; }
   function setupDisclaimer() {
     var b = builtText();
-    $('disc').innerHTML = '<b>Visualization only.</b> ' + DISC + (b ? ' Results loaded ' + b + '.' : '') + '<span class="more"> <u>Details</u></span>';
+    $('disc').innerHTML = '<b>Visualization only.</b> <span class="full">' + DISC + (b ? ' Results loaded ' + b + '.' : '') + '</span><span class="short">Design may differ.</span><span class="more"> <u>Details</u></span>';
     $('discpop').innerHTML = '<p><b>This is a visualization tool.</b> It shows results from a hydraulic model to help people picture how water could move through the site. It does not represent the final design, and what is built may be different.</p>' +
       '<p>Do not use this tool for designs, construction, permits, flood insurance and/or safety decisions.</p>' +
-      '<p>Questions? <a href="mailto:gis@spsseg.org?subject=' + encodeURIComponent('Flow viewer: ' + manifest.title) + '">gis@spsseg.org</a></p>';
+      '<p>Questions? <a href="mailto:gis@spsseg.org?subject=' + encodeURIComponent('Flow viewer: ' + manifest.title) + '">gis@spsseg.org</a>' + (b ? '<br>Results loaded ' + b + '.' : '') + '</p>';
   }
   // ---- where am I (phones and tablets) ---------------------------------------
   // The position stays on the device: it is drawn on the map and never sent or saved.
@@ -956,7 +966,7 @@
     me.watch = null; me.ll = null; me.follow = false; drawMe(); locState();
   }
   function centerOnMe() {
-    var z = me.first ? Math.max(map.getZoom(), 17) : map.getZoom(), low = simple && window.innerWidth <= 700 ? $('panel').offsetHeight / 2 : 0;   // the panel fills the bottom there
+    var z = me.first ? Math.max(map.getZoom(), 17) : map.getZoom(), low = onPhone() ? $('panel').offsetHeight / 2 : 0;   // the panel fills the bottom there
     map.setView(map.unproject(map.project(me.ll, z).add([0, low]), z), z, { animate: false }); me.first = false;
   }
   function onPlace(pos) {
@@ -1534,7 +1544,7 @@
     var W = manifest.width, H = manifest.height, m = $('mscope').value;
     if (m === 'view' && map) {
       var v = computeView();
-      if (v.ok && simple && window.innerWidth <= 700) {
+      if (v.ok && onPhone()) {
         var low = Math.ceil((map.getSize().y - $('panel').offsetHeight - v.tly) / v.sy);   // the panel hides the rest
         v = { i0: v.i0, i1: v.i1, j0: v.j0, j1: Math.max(v.j0 - 1, Math.min(v.j1, low)), ok: true };
       }
@@ -2000,7 +2010,11 @@
     xs.show = { e: true, s: false };
   }
   function startView() {
-    if (window.ResizeObserver) new ResizeObserver(function () { document.documentElement.style.setProperty('--ph', $('panel').offsetHeight + 'px'); }).observe($('panel'));
+    if (window.ResizeObserver) new ResizeObserver(function () {
+      document.documentElement.style.setProperty('--ph', $('panel').offsetHeight + 'px');
+      if (!onPhone()) return;
+      clearTimeout(startView.t); startView.t = setTimeout(function () { if ($('mscope').value === 'view') { renderMetrics(); simpSync(); } }, 250);   // a taller sheet leaves less map in view
+    }).observe($('panel'));
     if (!simple) return;
     simpTidy();
     if (!params.get('ll')) {   // keep the river clear of the panel
@@ -2179,7 +2193,7 @@
     $('xsdraw').textContent = 'Cancel'; $('xshint').textContent = 'Click one bank on the map.';
     if (window.innerWidth < 700) $('panel').classList.add('collapsed');
   }
-  function xsSelect(i) { xs.sel = i; xs.hover = null; xsRefresh(); scheduleUrl(); }
+  function xsSelect(i) { xs.sel = i; xs.hover = null; if (i >= 0 && onPhone() && !simple) $('panel').classList.add('collapsed'); xsRefresh(); scheduleUrl(); }
   function xsToUrl() {
     return xs.list.map(function (it) {
       return [it.a.lat.toFixed(6), it.a.lng.toFixed(6), it.b.lat.toFixed(6), it.b.lng.toFixed(6), it.on && xs.split ? 1 : 0, it.name.replace(/[|,]/g, ' ')].join(',');
