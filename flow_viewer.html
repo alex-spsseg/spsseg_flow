@@ -175,7 +175,8 @@
   #simp .lab { font-size: 12px; color: #9fb2cc; margin: 12px 0 4px; }
   #panel #sflow { font-size: 14px; padding: 9px 8px; }
   #simp .say { font-size: 12px; color: #9fb2cc; line-height: 1.45; margin-top: 5px; }
-  #ssum { font-size: 13px; color: #fff; line-height: 1.45; margin-top: 12px; padding: 8px 10px; background: rgba(1,159,196,.14); border-radius: 6px; }
+  #ssum { margin-top: 12px; padding: 4px 6px 5px; background: rgba(1,159,196,.14); border-radius: 6px; }
+  #ssum table.mt { margin: 0; } #ssum table.mt small { display: inline; } #ssum table.mt td:not(:first-child) { color: #fff; font-weight: 600; width: 74px; }
   #panel #simp .seg3 button:disabled { opacity: .4; cursor: default; }
   #panel #sxs button { text-align: left; margin-top: 5px; } #panel #sxs button.on { border-color: #019fc4; background: rgba(1,159,196,.25); }
   #panel button.quiet { background: none; border: none; color: #5fd6f0; font-size: 12px; padding: 4px 0; text-align: left; }
@@ -289,7 +290,7 @@
         <div id="sscenwrap"><div class="lab">Which plan?</div>
         <div class="seg3" id="sscen"></div></div>
         <div class="lab">Color the water by</div>
-        <div class="seg3" id="sfill"><button type="button" data-v="depth">Depth</button><button type="button" data-v="velocity">Speed</button></div>
+        <div class="seg3" id="sfill"><button type="button" data-v="depth">Depth</button><button type="button" data-v="velocity">Velocity</button></div>
       </div>
       <div id="ssum" style="display:none"></div>
       <div class="say" id="shint"></div>
@@ -419,8 +420,8 @@
       <summary>Metrics <span class="hint" id="metsum"></span></summary>
       <label for="mscope">Measure</label>
       <select id="mscope">
-        <option value="site">Whole site</option>
         <option value="view">Current map view</option>
+        <option value="site">Whole site</option>
         <option value="poly">Drawn area</option>
       </select>
       <div id="polybtns" class="mbtns" style="display:none">
@@ -629,7 +630,7 @@
     map.on('moveend', function () {
       if ($('mscope').value !== 'view') return;
       clearTimeout(viewTimer);
-      viewTimer = setTimeout(renderMetrics, 200);
+      viewTimer = setTimeout(function () { renderMetrics(); simpSync(); }, 200);
     });
     document.addEventListener('keydown', function (e) {
       if (!scopeState.drawing) return;
@@ -826,6 +827,7 @@
     secs.forEach(function (d) {
       d.addEventListener('toggle', function () {
         if (!d.open) return;
+        if (d.id === 'metsec') wantTop();
         secs.forEach(function (o) { if (o !== d && o.open) o.open = false; });
       });
     });
@@ -1532,21 +1534,40 @@
     var W = manifest.width, H = manifest.height, m = $('mscope').value;
     if (m === 'view' && map) {
       var v = computeView();
+      if (v.ok && simple && window.innerWidth <= 700) {
+        var low = Math.ceil((map.getSize().y - $('panel').offsetHeight - v.tly) / v.sy);   // the panel hides the rest
+        v = { i0: v.i0, i1: v.i1, j0: v.j0, j1: Math.max(v.j0 - 1, Math.min(v.j1, low)), ok: true };
+      }
       if (v.ok) return { key: 'view:' + v.i0 + ',' + v.i1 + ',' + v.j0 + ',' + v.j1, i0: v.i0, i1: v.i1, j0: v.j0, j1: v.j1, mask: null, label: 'current map view' };
+      return { key: 'none', i0: 0, i1: -1, j0: 0, j1: -1, mask: null, label: 'current map view' };
     }
     if (m === 'poly') return scopeState.poly || { key: 'none', i0: 0, i1: -1, j0: 0, j1: -1, mask: null, label: 'drawn area' };
     return { key: 'site', i0: 0, i1: W - 1, j0: 0, j1: H - 1, mask: null, label: 'whole site' };
   }
   // One pass over a scenario inside the chosen scope: wet cell count, depth sum, speed histogram. Kept on the scenario.
+  // First and last wet column of each row, worked out once, so counting does not walk over the dry ground every time the map moves
+  function wetSpan(scn) {
+    if (scn.span) return scn.span;
+    var W = manifest.width, H = manifest.height, d = scn.depth.data, o = new Int32Array(2 * H);
+    for (var j = 0; j < H; j++) {
+      var a = 0, z = W - 1, r = j * W * 4 + 3;
+      while (a < W && d[r + a * 4] === 0) a++;
+      while (z > a && d[r + z * 4] === 0) z--;
+      o[2 * j] = a; o[2 * j + 1] = a < W ? z : -1;
+    }
+    return (scn.span = o);
+  }
   function metricsFor(scn) {
     var sc = scopeInfo();
     scn.mcache = scn.mcache || {};
-    if (scn.mcache[sc.key]) return scn.mcache[sc.key];
+    var e = manifest.overSpeed && scn.wse ? scn.wse.data : null, key = sc.key + (e ? '+' : '');
+    if (scn.mcache[key]) return scn.mcache[key];
     if (Object.keys(scn.mcache).length > 12) scn.mcache = {};
     var W = manifest.width, d = scn.depth.data, f = scn.flow.data;
-    var hist = new Uint32Array(256), n = 0, sumD = 0, sumB = 0, maxDv = 0;
+    var hist = new Uint32Array(256), n = 0, sumD = 0, sumB = 0, maxDv = 0, maxB = 0, over = 0;
+    var sp = wetSpan(scn);
     for (var j = sc.j0; j <= sc.j1; j++) {
-      for (var i = sc.i0; i <= sc.i1; i++) {
+      for (var i = Math.max(sc.i0, sp[2 * j]), iz = Math.min(sc.i1, sp[2 * j + 1]); i <= iz; i++) {
         var idx = j * W + i;
         if (sc.mask && !sc.mask[idx]) continue;
         var p = idx * 4;
@@ -1554,10 +1575,12 @@
         n++;
         var dv = d[p] * 256 + d[p + 1];
         sumD += dv; if (dv > maxDv) maxDv = dv;
-        var bb = f[p + 2]; sumB += bb; hist[bb]++;
+        var bb = f[p + 2]; sumB += bb; hist[bb]++; if (bb > maxB) maxB = bb;
+        if (e && bb === 255 && e[p + 3] && e[p + 2] > over) over = e[p + 2];
       }
     }
-    return (scn.mcache[sc.key] = { n: n, sumD: sumD, sumB: sumB, maxDv: maxDv, hist: hist });
+    return (scn.mcache[key] = { n: n, sumD: sumD, sumB: sumB, maxDv: maxDv, hist: hist,
+      maxV: maxB / 255 * manifest.maxSpeed + (e ? over / 255 * manifest.overSpeed : 0), cut: maxB === 255 && !e });   // cut: the true top speed is higher than the color scale can say
   }
   function histPct(hist, n, q) {
     var target = q * n, c = 0;
@@ -1575,6 +1598,7 @@
       vol: us ? meanD * toM * areaM2 / 1233.48183754752 : meanD * toM * areaM2,
       meanD: meanD, maxD: m.maxDv / 65535 * manifest.maxDepth,
       meanV: m.n ? m.sumB / 255 * manifest.maxSpeed / m.n : 0,
+      maxV: m.maxV, cut: m.cut,
       medV: histPct(m.hist, m.n, 0.5), p90V: histPct(m.hist, m.n, 0.9),
       areaM2: areaM2
     };
@@ -1651,6 +1675,14 @@
     return cv;
   }
 
+  // The few cells faster than the color scale keep their full speed in the water surface picture. It is fetched only when the numbers are
+  // on screen, and not on phones, where memory is short: those show the top of the scale with a plus.
+  function wantTop() {
+    if (!manifest.overSpeed || onPhone() || !(simple || $('metsec').open)) return;
+    var need = [setA.scn, compare ? setB.scn : null].filter(function (q) { return q && q.wse === undefined && q.meta.wse && derive(q).cut; });
+    if (need.length) Promise.all(need.map(ensureWse)).then(function () { renderMetrics(); simpSync(); });
+  }
+  function maxVText(m) { return fmtN(m.maxV) + (m.cut ? '+' : ''); }
   function renderMetrics() {
     if (!manifest || !setA.scn) return;
     var us = isUS(), u = manifest.units;
@@ -1661,6 +1693,7 @@
       ['Mean depth', 'meanD', u.length, false],
       ['Max depth', 'maxD', u.length, false],
       ['Mean velocity', 'meanV', u.velocity, false],
+      ['Max velocity', 'maxV', u.velocity, false],
       ['Median velocity', 'medV', u.velocity, false],
       ['Fast water', 'p90V', u.velocity, false]
     ];
@@ -1674,8 +1707,9 @@
       h += '<tr><td' + (k === 'p90V' ? ' title="Velocity that 90 percent of the wet area is below"' : '') + '>' + r[0] + ' <small style="display:inline;color:#7f93b0">' + r[2] + '</small></td>';
       lastExport.rows.push({ name: r[0], unit: r[2], a: A[k], b: B ? B[k] : null, d: B ? B[k] - A[k] : null, p: (B && r[3]) ? pct(A[k], B[k]) : NaN });
       if (B) {
-        h += '<td>' + fmtN(A[k]) + '</td><td>' + fmtN(B[k]) + '</td><td>' + fmtS(B[k] - A[k]) + (r[3] ? '<small>' + fmtPct(pct(A[k], B[k])) + '</small>' : '') + '</td>';
-      } else h += '<td>' + fmtN(A[k]) + '</td>';
+        var cell = function (m) { return k === 'maxV' ? maxVText(m) : fmtN(m[k]); };
+        h += '<td>' + cell(A) + '</td><td>' + cell(B) + '</td><td>' + (k === 'maxV' && (A.cut || B.cut) ? '' : fmtS(B[k] - A[k])) + (r[3] ? '<small>' + fmtPct(pct(A[k], B[k])) + '</small>' : '') + '</td>';
+      } else h += '<td>' + (k === 'maxV' ? maxVText(A) : fmtN(A[k])) + '</td>';
       h += '</tr>';
     });
     h += '</table>';
@@ -1694,13 +1728,14 @@
       else cr += '<td>' + fmtN(area(nA)) + '</td>';
       cr += '</tr><tr><td>Share of wet area</td>';
       if (B) cr += '<td>' + sh(nA, A.n) + '</td><td>' + sh(nB, B.n) + '</td><td></td>'; else cr += '<td>' + sh(nA, A.n) + '</td>';
-      cr += '</tr></table>';
+      cr += '</tr></table><div class="hint2">Measured over: ' + sc0.label + '.</div>';
       hs = B ? 'Left ' + fmtN(area(nA)) + ', Right ' + fmtN(area(nB)) + (us ? ' ac' : ' ha') : fmtN(area(nA)) + (us ? ' ac' : ' ha') + ' meet it';
     }
     $('critres').innerHTML = cr;
     $('habsum').textContent = hs;
-    $('metsum').textContent = B ? 'Left ' + fmtN(A.area) + (us ? ' ac' : ' ha') + ', Right ' + fmtN(B.area) + (us ? ' ac' : ' ha')
-                                : fmtN(A.area) + (us ? ' ac' : ' ha') + ', mean depth ' + fmtN(A.meanD) + ' ' + u.length;
+    wantTop();
+    $('metsum').textContent = (sc0.label === 'current map view' ? 'In view: ' : '') + (B ? 'Left ' + fmtN(A.area) + (us ? ' ac' : ' ha') + ', Right ' + fmtN(B.area) + (us ? ' ac' : ' ha')
+                                : fmtN(A.area) + (us ? ' ac' : ' ha') + ', mean depth ' + fmtN(A.meanD) + ' ' + u.length);
     $('critunits').textContent = u.length + ' for depth and ' + u.velocity + ' for velocity';
   }
   var critTimer = null, lastExport = null;
@@ -1812,7 +1847,7 @@
   }
   function metricsSummary(scn) {
     var d = derive(scn), us = isUS(), u = manifest.units;
-    return 'Wet area ' + fmtN(d.area) + (us ? ' ac' : ' ha') + ', mean depth ' + fmtN(d.meanD) + ' ' + u.length + ', mean velocity ' + fmtN(d.meanV) + ' ' + u.velocity;
+    return (scopeInfo().label === 'whole site' ? 'Wet area ' : 'In ' + ($('mscope').value === 'view' ? 'this view' : 'the drawn area') + ': wet area ') + fmtN(d.area) + (us ? ' ac' : ' ha') + ', mean depth ' + fmtN(d.meanD) + ' ' + u.length + ', mean velocity ' + fmtN(d.meanV) + ' ' + u.velocity;
   }
 
   // ---- Tour, Terrain, Flow: the same place in the other viewers (begin) ----
@@ -1960,7 +1995,7 @@
     if (['depth', 'velocity'].indexOf($('fill').value) < 0) { $('fill').value = 'depth'; $('fill').dispatchEvent(new Event('change')); }
     $('fclear').click();
     if ($('hl').checked) { $('hl').checked = false; redrawFill(); }
-    if ($('mscope').value !== 'site') { $('mscope').value = 'site'; $('mscope').dispatchEvent(new Event('change')); }
+    if ($('mscope').value !== 'view') { $('mscope').value = 'view'; $('mscope').dispatchEvent(new Event('change')); }
     if (xs.drawing) xsStop();
     xs.show = { e: true, s: false };
   }
@@ -2003,14 +2038,15 @@
     $('shint').textContent = (compare ? 'Drag the white bar to compare. ' : '') + (onPhone() ? 'Tap' : 'Click') + ' the water to see how deep and fast it is.';
     var t = '';
     if (setA.scn) {
-      var un = isUS() ? ' acres' : ' hectares', a = derive(setA.scn).area, ac = function (v) { return v.toFixed(v < 100 ? 1 : 0); };
-      if (compare && setB.scn && pl && isExisting(pl[0])) {
-        var b = derive(setB.scn).area, d = b - a;
-        t = 'Water covers ' + ac(a) + un + ' today and ' + ac(b) + ' with ' + (scenText(pl[1]) === 'Proposed' ? 'the project' : scenText(pl[1]).toLowerCase()) +
-          (Math.abs(d) < Math.max(0.05, a * 0.01) ? ', about the same.' : ', ' + ac(Math.abs(d)) + (d > 0 ? ' more.' : ' less.'));
-      } else if (!compare) t = 'Water covers ' + ac(a) + un + ' in the mapped area.';
+      var u = manifest.units, both = compare && setB.scn, A = derive(setA.scn), B = both ? derive(setB.scn) : null;
+      var side = function (scn, alt) { var it = grid && grid.items.filter(function (q) { return q.d.id === scn.id; })[0]; return escH(it && it.scen ? scenText(it.scen) : alt); };
+      t = '<table class="mt"><tr><th>In this view</th>' + (both ? '<th>' + side(setA.scn, 'Left') + '</th><th>' + side(setB.scn, 'Right') + '</th>' : '<th></th>') + '</tr>' +
+        [['Wetted area', 'area', isUS() ? 'ac' : 'ha'], ['Mean depth', 'meanD', u.length], ['Max depth', 'maxD', u.length], ['Mean velocity', 'meanV', u.velocity], ['Max velocity', 'maxV', u.velocity]].map(function (q) {
+          var v = function (m) { return '<td>' + (!m.n && q[1] !== 'area' ? '' : q[1] === 'maxV' ? maxVText(m) : fmtN(m[q[1]])) + '</td>'; };
+          return '<tr><td>' + q[0] + ' <small>' + q[2] + '</small></td>' + v(A) + (both ? v(B) : '') + '</tr>';
+        }).join('') + '</table>';
     }
-    $('ssum').textContent = t; $('ssum').style.display = t ? 'block' : 'none';
+    $('ssum').innerHTML = t; $('ssum').style.display = t ? 'block' : 'none';
   }
   function simpSections() {
     $('sxs').innerHTML = xs.list.length ? '<div class="lab">Slices across the river</div>' + xs.list.map(function (it, i) {
