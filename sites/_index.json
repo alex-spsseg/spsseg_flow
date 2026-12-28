@@ -1,16 +1,10 @@
 [
  {
-  "site": "demo",
-  "title": "Demo meander (synthetic)",
-  "discharges": 2,
-  "updated": "2026-10-30"
- },
- {
-  "site": "greenwater_test",
+  "site": "Greenwater_rm4_flowmodel",
   "title": "Greenwater RM4.0 Flow Model Viewer",
   "discharges": 12,
   "updated": "2026-12-28",
-  "thumb": "sites/greenwater_test/thumb.png"
+  "thumb": "sites/Greenwater_rm4_flowmodel/thumb.png"
  },
  {
   "site": "20261223_UpperDeschutes_FinalDesign_Phase1",
