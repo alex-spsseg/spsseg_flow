@@ -571,7 +571,8 @@
     setupBackground(m);
     L.control.scale({ position: 'bottomleft', imperial: true, metric: true }).addTo(map);
     applyDim();
-    map.fitBounds(L.latLngBounds(m.bounds4326));
+    map.fitBounds(L.latLngBounds(m.bounds4326)); markHome();
+    startScn = $('q').value;
 
     ['move', 'zoom', 'viewreset'].forEach(function (ev) { map.on(ev, function () { clearTrails(); redrawFill(); }); });
     map.on('resize', function () { resizeCanvas(); updateSwipePos(); redrawFill(); });
@@ -1654,7 +1655,7 @@
   function terrainHref() {
     var u; try { u = new URL(linkTerrain, location.href); } catch (e) { return linkTerrain; }
     if (map) { var c = map.getCenter(); u.searchParams.set('lat', c.lat.toFixed(5)); u.searchParams.set('lng', c.lng.toFixed(5)); u.searchParams.set('z', map.getZoom().toFixed(2)); }
-    u.searchParams.set('flow', stateUrl());                           // the Flow button over there comes back to this exact view
+    u.searchParams.set('flow', stateUrl(null, true));                           // the Flow button over there comes back to this exact view
     if (linkTour) u.searchParams.set('tour', linkTour);
     return u.toString();
   }
@@ -1797,7 +1798,8 @@
     simpTidy();
     if (!params.get('ll')) {   // keep the river clear of the panel
       var pn = $('panel'), ph = window.innerWidth <= 700;
-      map.fitBounds(L.latLngBounds(manifest.bounds4326), ph ? { paddingBottomRight: [0, Math.min(pn.offsetHeight, window.innerHeight * 0.52)] } : { paddingTopLeft: [pn.offsetWidth + 20, 0] });
+      map.fitBounds(L.latLngBounds(manifest.bounds4326), ph ? { animate: false, paddingBottomRight: [0, Math.min(pn.offsetHeight, window.innerHeight * 0.52)] } : { animate: false, paddingTopLeft: [pn.offsetWidth + 20, 0] });
+      markHome();
     }
     var pl = simpPlans(); if (!pl) return;
     if (params.get('a')) simpSet($('flowA').value, compare ? 'both' : $('scenA').value);
@@ -2311,12 +2313,29 @@
 
   // ---- shareable links ------------------------------------------------------
   // The address always describes the current view, so copying it (or the Link button) shares exactly this.
-  var urlTimer = null;
+  // Anything still at its starting value is left out, which keeps the address short: a site nobody has touched is just /site_name.
+  var urlTimer = null, home = null, startScn = '';
+  function markHome() { home = { c: map.getCenter(), z: map.getZoom() }; }
+  function atHome() {
+    if (!home || Math.abs(map.getZoom() - home.z) > 0.01) return false;
+    var a = map.latLngToContainerPoint(home.c), b = map.latLngToContainerPoint(map.getCenter());
+    return a.distanceTo(b) < 3;
+  }
+  // /site_name in place of /flow_viewer?site=site_name. The 404 page that Publish adds turns it back into the full address, so this
+  // is only for a published site, not for a preview on this computer.
+  function shortBase() {
+    var h = location.hostname;
+    if (!/^https?:$/.test(location.protocol) || !/\.[a-z]{2,}$/i.test(h) || /\.(local|lan|test)$/i.test(h)) return '';
+    if (!/^[A-Za-z0-9_-]+$/.test(siteId) || /^(sites|vendor|index|flow_viewer)$/i.test(siteId)) return '';
+    return location.origin + location.pathname.replace(/[^\/]*$/, '') + siteId;
+  }
   // view: 'simple' leaves out settings that view has no control for, so nothing is hidden or changed without a way to see it
-  function stateUrl(view) {
-    var q = new URLSearchParams(), sv = (view || (simple ? 'simple' : 'full')) === 'simple';
-    q.set('site', siteId); q.set('view', sv ? 'simple' : 'full');
-    q.set('a', $('q').value);
+  // long: every setting spelled out, for handing this view to the terrain viewer
+  function stateUrl(view, long) {
+    var q = new URLSearchParams(), short = long ? '' : shortBase(), sv = (view || (simple ? 'simple' : 'full')) === 'simple';
+    if (!short) q.set('site', siteId);
+    if (sv || long) q.set('view', sv ? 'simple' : 'full');
+    if (sv || long || $('q').value !== startScn) q.set('a', $('q').value);
     if (compare) { q.set('c', '1'); q.set('b', $('qb').value); q.set('sw', swipeFrac.toFixed(2)); }
     if ($('fill').value !== 'depth' && (!sv || $('fill').value === 'velocity')) q.set('f', $('fill').value);
     if (bg.id) q.set('bg', bg.id);
@@ -2334,10 +2353,11 @@
     }
     if (xs.list.length) { q.set('xs', xsToUrl()); if (xs.sel >= 0) q.set('xi', String(xs.sel)); if (xs.show.s) q.set('xv', xs.show.e ? 'es' : 's'); if (xs.fill !== 'depth') q.set('xf', xs.fill); }
     if (pinSpec) { q.set('pin', pinSpec); if (pinName) q.set('pn', pinName); }
-    if (linkTour) q.set('tour', linkTour);                               // a shared link keeps the way to the other viewers
-    if (linkTerrain) q.set('terrain', linkTerrain);
-    if (map) { var ct = map.getCenter(); q.set('ll', ct.lat.toFixed(5) + ',' + ct.lng.toFixed(5)); q.set('z', map.getZoom().toFixed(2)); }
-    return location.href.split('#')[0].split('?')[0] + '?' + q.toString().replace(/%2C/g, ',');
+    if (linkTour && (long || linkTour !== okUrl(manifest.tour_url))) q.set('tour', linkTour);                               // a shared link keeps the way to the other viewers
+    if (linkTerrain && (long || linkTerrain !== okUrl(manifest.terrain_url))) q.set('terrain', linkTerrain);
+    if (map && (long || !atHome())) { var ct = map.getCenter(); q.set('ll', ct.lat.toFixed(5) + ',' + ct.lng.toFixed(5)); q.set('z', map.getZoom().toFixed(2)); }
+    var qs = q.toString().replace(/%2C/g, ',');
+    return (short || location.href.split('#')[0].split('?')[0]) + (qs ? '?' + qs : '');
   }
   function scheduleUrl() {
     clearTimeout(urlTimer);
